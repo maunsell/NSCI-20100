@@ -31,7 +31,6 @@ end
 methods
   %% ctStimuli()
   function obj = ctStimuli(app)
-    % imtool close all;                               % close imtool figures from Image Processing Toolbox
     obj.windowRectPix = [0, 0, obj.windSidePix, obj.windSidePix];
     obj.hFig = figure('renderer', 'painters', 'position', obj.windowRectPix, 'visible', 'off');
     obj.hFig.CloseRequestFcn = '';                % prevent user from closing the stimulus window
@@ -56,7 +55,6 @@ methods
                                     fixDiameterPix, fixDiameterPix];   
     % make the left Gabor image and axes
     gaborDiameterPix = floor(obj.gaborRadiusPix) * 2 + 1;
-%     [imgCols, imgRows] = meshgrid(1:gaborDiameterPix);
 
     obj.gaborBaseImages = cell(1, app.numBases);
     obj.gaborTestImages = cell(app.numBases, app.numIncrements);
