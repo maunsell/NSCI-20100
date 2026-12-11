@@ -25,16 +25,6 @@ see `Setup/Software Setup.docx`.
 Opening the project puts every code folder on the MATLAB path. Nothing else
 (no `startup.m`) is needed.
 
-### Optional: double-click launchers
-
-`Launchers/` has one `.command` file per app (plus one that only opens the
-project). Double-clicking one starts MATLAB, opens the project and launches the
-app; a Terminal window flashes up and can be closed. They find the newest
-`/Applications/MATLAB_R*.app` and work wherever the folder is. The first time, macOS
-may warn about an unidentified developer: right-click the file, choose **Open**.
-The shortcut buttons above are the supported route; these are a convenience that
-wraps `Setup/launchLab.sh`.
-
 ## Setting up a lab computer
 
 1. Install MATLAB (R2025 or later) with the toolboxes listed by
