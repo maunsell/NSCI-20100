@@ -1,58 +1,35 @@
-Install_LabJack_OSX
-MH, December 2013
+Using a LabJack U6 with MATLAB on macOS
+=======================================
+(Originally written December 2013; trimmed in December 2026.  The Exodriver steps
+below have not been re-verified on current macOS / Apple Silicon.  If they fail,
+check labjack.com/support/software for the current Exodriver instructions.)
 
-Steps for Using LabJack U6 with MATLAB on Mac OS X
-	(for Linux, skip Step 1)
+1) Command line tools
+   Needed so MATLAB can compile and load the driver.  In Terminal:
+     xcode-select --install
 
-1) Install Xcode
-Note: Only the command line tools are required (not the complete Xcode application). If you do not wish to use Xcode, you can delete all of the Xcode-related files (e.g. /Developer/Documentation) after installation. Xcode is a free download from the AMac App store. Installers for the command line tools are free with registration.
+2) Exodriver
+   Download and run the macOS installer from
+     https://labjack.com/support/software
+   It installs liblabjackusb into /usr/local/lib and labjackusb.h into
+   /usr/local/include.
 
-For OS X 10.6, any version of Xcode up to 4.1 is fine.
+3) MATLAB interface
+   Already in this repository: 00 Common Code/labJackU6.m (from the MATLAB File
+   Exchange "LabJackU6" package).  It is on the path when the NSCI20100 project is
+   open.  Nothing to install.
 
-For OS X 10.7 or 10.8, any version of Xcode 4+ is fine. You can use the command-line tools installer for 4.3.3, for example. You must also apply this fix for MATLAB:
-http://www.mathworks.com/support/solutions/en/data/1-FR6LXJ/
+4) Test
+   With the U6 connected, run testLabJackU6 (in 00 Common Code).
 
-For OS X 10.9 (“Mavericks”) and MATLAB R2012b or earlier, apply the patch for 10.8 above and then follow the fix here:
-http://www.mathworks.com/matlabcentral/answers/103258-mex-on-mavericks-with-r2012b
-MATLAB R2013 is fully compatible with OS X 10.9 and does not require the patch.
+Troubleshooting
+---------------
+* "LJU6/open: ERROR: unable to load Exodriver ... Unable to open file:
+  /usr/local/include/labjackusb.h" -- the driver folders may not be readable.
+  In Terminal:
+     sudo chmod a+rx /usr/local/include/
+     sudo chmod a+rx /usr/local/lib/
 
-
-2) Install the LabJack "Exodriver":
-http://labjack.com/support/software
-Click and download the link for “Mac OS X Package”. The installer will install the “Exodriver”.
-(for Linux, you may need to install libusb 1.0.9)
-
-
-3) Get the MATLAB code from the FileExchange:
-
-http://www.mathworks.com/matlabcentral/fileexchange/37814-labjacku6
-
-This code has been tested on MATLAB R2012, but it should run fine on newer releases and older releases up to R2009. Put the MATLAB code in a directory that is on the MATLAB path.
-
-
-Troubleshooting:
-
-* If get an error like the following:
-
-LJU6/open: ERROR: unable to load Exodriver.
-  library: /usr/local/lib/liblabjackusb
-  header: /usr/local/include/labjackusb.h
-  “Unable to open file: /usr/local/include/labjackusb.h”
-
-you may have to change the permissions of the directories that the driver uses. Use the following commands in the Terminal:
-
-  sudo chmod a+rx /usr/local/include/
-  sudo chmod a+rx /usr/local/include/
-
-
-* if you get an error like the following:
-
-LJU6/open: ERROR: unable to load Exodriver.
-  library: /usr/local/lib/liblabjackusb
-  header: /usr/local/include/labjackusb.h
-  "Failed to preprocess the input file.
- Output from preprocessor is:/bin/bash: gcc-4.2: command not found
-
-then follow the fixes from Step 2 and ensure that Step 1 has been completed (e.g., type “gcc” in the terminal).
-
-
+* "Failed to preprocess the input file ... gcc-4.2: command not found" -- the
+  command line tools (step 1) are missing or too old.  Check that typing "gcc"
+  in Terminal works.
