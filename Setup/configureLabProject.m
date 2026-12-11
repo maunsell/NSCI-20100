@@ -1,43 +1,27 @@
-function createLabProject
-% createLabProject  Build the NSCI 20100 MATLAB Project (run once).
+function configureLabProject
+% configureLabProject  Set up the paths and shortcuts of the NSCI 20100 Project.
 %
-% Creates NSCI20100.prj in the top-level code folder, puts every code folder
-% on the project path, and adds shortcut buttons for each lab app.  Normally
-% you only need this if the project files are lost or you add a new lab.
-% To use the labs, just open the project:  openProject('NSCI20100.prj')
+% NSCI20100.prj lives in the top-level code folder.  It was created once with
+%   cd <top-level folder>;  proj = matlab.project.createProject;
+%   proj.Name = "NSCI20100"
+% This script (re)builds everything else: it puts every code folder on the
+% project path and adds a shortcut button for each lab app.  You only need it
+% if the project is damaged or you add a lab.  Students just open the project:
+%   openProject('NSCI20100.prj')
 %
-% Requires MATLAB R2019b or later.  Run from anywhere; the folder is found
-% relative to this file.
+% Run from anywhere; the folder is found relative to this file.
 
   root = fileparts(fileparts(mfilename('fullpath')));    % folder above Setup
-  if isfile(fullfile(root, 'NSCI20100.prj'))
-    error('createLabProject:exists', ...
-      'NSCI20100.prj already exists.  Delete it and resources/project first to rebuild.');
+  try
+    proj = currentProject;
+  catch
+    proj = openProject(fullfile(root, 'NSCI20100.prj'));
+  end
+  if ~strcmp(char(proj.RootFolder), root)
+    error('configureLabProject:wrongProject', ...
+      'The loaded project is in %s, not %s.', char(proj.RootFolder), root);
   end
 
-  % The createProject signature varies between releases, so try each form in
-  % turn and report every failure if none works.  Strings, not char vectors,
-  % since some forms reject char.
-  forms = {
-    @() matlab.project.createProject('Folder', string(root), 'Name', "NSCI20100")
-    @() matlab.project.createProject("NSCI20100", string(root))
-    @() matlab.project.createProject(string(root), "NSCI20100")
-    @() matlab.project.createProject(string(root))
-    };
-  proj = [];
-  msgs = strings(0, 1);
-  for f = 1:numel(forms)
-    try
-      proj = forms{f}();
-      break
-    catch err
-      msgs(end+1, 1) = sprintf('form %d: %s', f, err.message); %#ok<AGROW>
-    end
-  end
-  if isempty(proj)
-    error('createLabProject:create', 'createProject failed:\n%s', strjoin(msgs, newline));
-  end
-  % The last form names the file blank_project.prj; rename it by hand if so.
 
   % Folders on the path.  Common Code includes subfolders (e.g. Export_Fig),
   % but not the Archive folders.
