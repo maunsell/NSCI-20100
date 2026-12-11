@@ -24,4 +24,4 @@ Start with `README.md` (setup and maintenance). The project is `NSCI20100.prj`;
   before long answers; keep replies concise.
 - Small, focused commits, each revertable alone. Commit with
   `--author="Claude <noreply@anthropic.com>"`. Never push without asking.
-- Open items: verify LabJack Exodriver install steps on a fresh Mac.
+- Planned upgrades and open items are listed in `TODO.md`.
