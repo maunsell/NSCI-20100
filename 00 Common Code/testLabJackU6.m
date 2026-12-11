@@ -23,7 +23,7 @@ classdef testLabJackU6 < handle
       if nargin > 0
         fprintf(1,'labJackU6: Initial property setting is not supported. (n=%d)\n',nargin);
       end
-      fprintf('testLabJackU6/open: Operating without device in test mode\n');
+      fprintf('testLabJackU6/open: In test mode with no device\n');
     end
 
     %% open

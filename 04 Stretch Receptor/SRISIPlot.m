@@ -5,11 +5,11 @@ classdef SRISIPlot < handle
   % plot as needed
   % Re-Configure the axes based on selections from the isiMaxS menu
   % clear values on demand
-  
+
   properties
     countMaxX;      % last count histogram bin to plot
     countMaxY;      % limit on count histogram y axis
-    isiCountText    % handle to in-axes text label    
+    isiCountText    % handle to in-axes text label
     isiMS;          % array of all isi in ms
     isiLine         % handle to the plotted ISI points
     isiPlotXLimit;  % maximum displayed point in the ISI plot
@@ -20,7 +20,7 @@ classdef SRISIPlot < handle
     numISIs;        % number of ISIs recorded
     numLongCounts;  % number of long window counts in the buffer
   end
-  
+
   methods
     % SRISIPlot Initialization %%
     function obj = SRISIPlot(app)
@@ -68,17 +68,18 @@ classdef SRISIPlot < handle
         'FontWeight','bold', 'FontSize',12, 'Color',[0 0 0], 'BackgroundColor',[1 1 1], ...
         'Margin',2, 'Interpreter','none', 'HitTest','off', 'PickableParts','none', 'Clipping','off');
     end
-  
-    function [numISIs, driftPC] = countStats(obj)
+
+    % -- countStats --
+    function [numISIs, driftPC, firstISIMean, secondISIMean] = countStats(obj)
       numISIs = obj.numISIs;
       if numISIs < 20
-        driftPC = 0;
+        driftPC = 0; firstISIMean = 0; secondISIMean = 0;
         return;
       end
       n2 = floor(numISIs/2);
-      m1 = mean(obj.isiMS(1:n2));
-      m2 = mean(obj.isiMS(n2+1:2*n2));
-      driftPC = (m2 - m1) / ((m1 + m2)/2) * 100.0;
+      firstISIMean = mean(obj.isiMS(1:n2));
+      secondISIMean = mean(obj.isiMS(n2+1:2*n2));
+      driftPC = (secondISIMean - firstISIMean) / ((firstISIMean + secondISIMean)/2) * 100.0;
     end
 
     function plotISI(obj, app)
@@ -107,13 +108,13 @@ classdef SRISIPlot < handle
       obj.isiLine.YData = obj.isiMS(1:obj.numISIs);
 
       if isgraphics(obj.isiCountText)
-        [~, driftPC] = countStats(obj);
+        [~, driftPC, firstISIMean, secondISIMean] = countStats(obj);
         if isprop(app, 'resultsRow') && istable(app.resultsRow)
           app.resultsRow.("Num ISIs")  = obj.numISIs;
           app.resultsRow.("Drift (%)") = driftPC;
         end
-        labelStr = sprintf('%d ISIs displayed,  Drift: %+0.1f%%', obj.numISIs, driftPC);
-        obj.isiCountText.String = labelStr;
+        obj.isiCountText.String = sprintf('%d ISIs displayed,  Drift: %+0.1f%% (%.1f spikes/s → %.1f spikes/s)', ...
+                obj.numISIs, driftPC, firstISIMean, secondISIMean);
       end
     end
 

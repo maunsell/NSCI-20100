@@ -254,9 +254,7 @@ classdef RTPosVelPlots < handle
 
       if startIndex > 0
         set(obj.velStartLine, ...
-          'XData', [startIndex startIndex] * timestepMS, ...
-          'YData', yLimits, ...
-          'Visible', 'on');
+          'XData', [startIndex startIndex] * timestepMS, 'YData', yLimits, 'Visible', 'on');
       else
         set(obj.velStartLine, 'Visible', 'off');
       end
