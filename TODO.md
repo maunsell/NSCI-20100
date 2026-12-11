@@ -40,7 +40,22 @@ there and run item 1 afterwards.
 Per-lab audits (deprecated functions, hardcoded paths, unused files) can run as
 parallel subagents. Faster but costs more tokens; ask first.
 
+## 8. Audit for Psychtoolbox and for deprecated / unused code
+`checkLabs` warns that Psychtoolbox is not installed, and it is not clear any app
+uses it. A quick text scan of the `.m` files found Psychtoolbox calls only in
+comments (`ctStimuli.m`, `testStimuli.m`) plus `PsychDefaultSetup` in
+`01 Contrast Thresholds/testStimuli.m`; the `.mlapp` files were not reliably
+scanned. Resolve this: decide whether Psychtoolbox is needed at all, then drop the
+`checkLabs` warning and the README/CLAUDE.md mentions if it is not.
+Same pass: find deprecated, unused or dead scripts (`testStimuli.m`, `labJackU3.m`,
+helper scripts nothing calls, stale demos) and move them to an `Archive` folder or
+delete them. Use MATLAB's dependency analysis from the five app entry points to
+list which files are actually reachable; everything else is a candidate.
+
 ## Other open items
+- `Setup/checkLabs.m` was added to the project by hand, so
+  `Setup/configureLabProject.m` does not yet add it (or put `Setup` on the path).
+  Make the script do that so a rebuilt project includes it.
 - Verify the LabJack Exodriver install steps on a fresh Mac
   (`Setup/Install_LabJack_OSX.txt` is not re-verified on current macOS).
 - Decide whether `backupFile.m` (`~/Documents/Repository`) and
