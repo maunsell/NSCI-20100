@@ -1,0 +1,149 @@
+function allOK = checkLabs
+% checkLabs  Check that this computer is ready to run the NSCI 20100 labs.
+%
+% Run with the NSCI20100 project open:   checkLabs
+% Prints PASS / WARN / FAIL for each check and a summary.  Returns true when
+% there are no FAILs (WARNs are things to look at, not necessarily problems).
+% It does not launch the apps or touch the LabJack, so it is safe to run
+% anywhere, with or without hardware.
+%
+% Checks: the project is open and is the right one; each app file exists, is
+% in the project and has a shortcut; every MathWorks product the apps need is
+% installed; no stale startup.m or Archive folder is on the path; no function
+% name is defined twice on the path; the data folder is writable; LabJack
+% driver and Psychtoolbox are present (WARN only: hardware labs need them).
+
+  % Keep this list in step with configureLabProject.m.
+  apps = {'01 Contrast Thresholds', 'ContrastThresholds.mlapp'
+          '02 Saccade RT',          'SaccadeRT.mlapp'
+          '03 Saccade Metrics',     'Metrics.mlapp'
+          '04 Stretch Receptor',    'StretchReceptor.mlapp'
+          '00 Oscilloscope',        'Oscilloscope.mlapp'};
+
+  root = fileparts(fileparts(mfilename('fullpath')));
+  nFail = 0;
+  nWarn = 0;
+
+  %% Project
+  proj = [];
+  try
+    proj = currentProject;
+    if strcmp(char(proj.RootFolder), root)
+      report('PASS', 'Project NSCI20100 is open');
+    else
+      report('FAIL', sprintf('Open project is %s, not %s', char(proj.RootFolder), root));
+      proj = [];
+    end
+  catch
+    report('FAIL', 'No project open.  Run: openProject(''NSCI20100.prj'')');
+  end
+
+  %% Apps: file, project membership, shortcut, required products
+  installed = {};
+  try
+    v = ver;
+    installed = {v.Name};
+  catch err
+    report('WARN', ['Could not list installed products: ' err.message]);
+  end
+  productsNeeded = {};
+  for a = 1:size(apps, 1)
+    rel = fullfile(apps{a, 1}, apps{a, 2});
+    file = fullfile(root, rel);
+    if ~isfile(file)
+      report('FAIL', ['Missing app file: ' rel]);
+      continue
+    end
+    if ~isempty(proj)
+      try
+        inProject = any(strcmp(char(file), string({proj.Files.Path})));
+        hasShortcut = any(strcmp(char(file), string({proj.Shortcuts.File})));
+        if ~inProject, report('FAIL', ['Not in project: ' rel]); end
+        if ~hasShortcut, report('FAIL', ['No shortcut for: ' rel]); end
+        if inProject && hasShortcut, report('PASS', ['Found, in project, has shortcut: ' rel]); end
+      catch err
+        report('WARN', ['Could not check project membership of ' rel ': ' err.message]);
+      end
+    end
+    try
+      [~, pList] = matlab.codetools.requiredFilesAndProducts(file);
+      productsNeeded = [productsNeeded, {pList.Name}]; %#ok<AGROW>
+    catch err
+      report('WARN', ['Could not analyze dependencies of ' rel ': ' err.message]);
+    end
+  end
+  for p = unique(productsNeeded)
+    if any(strcmp(installed, p{1}))
+      report('PASS', ['Product installed: ' p{1}]);
+    else
+      report('FAIL', ['Required product NOT installed: ' p{1}]);
+    end
+  end
+
+  %% Path hygiene
+  dirs = strsplit(path, pathsep);
+  if any(contains(dirs, [filesep 'Archive']) & startsWith(dirs, root))
+    report('WARN', 'An Archive folder is on the path (old code may shadow current code)');
+  else
+    report('PASS', 'No Archive folders on the path');
+  end
+  startups = string(which('startup', '-all'));
+  startups = startups(~startsWith(startups, root));
+  if isempty(startups)
+    report('PASS', 'No stray startup.m');
+  else
+    report('WARN', ['Old startup.m found (delete it; the project replaces it): ' char(startups(1))]);
+  end
+
+  %% Duplicate function names inside the project folders
+  projDirs = dirs(startsWith(dirs, root));
+  dupes = {};
+  for d = 1:numel(projDirs)
+    for f = dir(fullfile(projDirs{d}, '*.m'))'
+      [~, name] = fileparts(f.name);
+      if numel(string(which(name, '-all'))) > 1
+        dupes{end+1} = name; %#ok<AGROW>
+      end
+    end
+  end
+  if isempty(dupes)
+    report('PASS', 'No function name is defined twice on the path');
+  else
+    report('WARN', ['Defined more than once on the path: ' strjoin(unique(dupes), ', ')]);
+  end
+
+  %% Data folder
+  try
+    d = dataRoot();
+    [ok, attr] = fileattrib(d);
+    if ok && attr.UserWrite
+      report('PASS', ['Data folder is writable: ' d]);
+    else
+      report('FAIL', ['Data folder missing or not writable: ' d]);
+    end
+  catch err
+    report('FAIL', ['dataRoot() failed: ' err.message]);
+  end
+
+  %% Hardware / third-party (WARN only)
+  if isempty(dir('/usr/local/lib/liblabjackusb*'))
+    report('WARN', 'LabJack Exodriver not found in /usr/local/lib (needed for hardware labs; see Setup/Install_LabJack_OSX.txt)');
+  else
+    report('PASS', 'LabJack Exodriver found');
+  end
+  if exist('PsychtoolboxVersion', 'file')
+    report('PASS', 'Psychtoolbox found');
+  else
+    report('WARN', 'Psychtoolbox not found (only a problem if an app calls it)');
+  end
+
+  %% Summary
+  fprintf('\n%d FAIL, %d WARN\n', nFail, nWarn);
+  allOK = (nFail == 0);
+
+  function report(level, msg)
+    fprintf('%-5s %s\n', level, msg);
+    if strcmp(level, 'FAIL'), nFail = nFail + 1; end
+    if strcmp(level, 'WARN'), nWarn = nWarn + 1; end
+  end
+end
