@@ -42,19 +42,32 @@ function configureLabProject
     addPath(proj, pathDirs{d});
   end
 
-  % Shortcut buttons on the Project tab: {group, unused, file}
+  % Shortcut buttons on the Project tab: {group, file}.  Safe to re-run:
+  % a shortcut that already exists is not added again.
   apps = {
-    'Labs'  '01 Contrast Thresholds'  fullfile('01 Contrast Thresholds', 'ContrastThresholds.mlapp')
-    'Labs'  '02 Saccade RT'           fullfile('02 Saccade RT', 'SaccadeRT.mlapp')
-    'Labs'  '03 Saccade Metrics'      fullfile('03 Saccade Metrics', 'Metrics.mlapp')
-    'Labs'  '04 Stretch Receptor'     fullfile('04 Stretch Receptor', 'StretchReceptor.mlapp')
-    'Tools' 'Oscilloscope'            fullfile('00 Oscilloscope', 'Oscilloscope.mlapp')
+    'Labs'  fullfile('01 Contrast Thresholds', 'ContrastThresholds.mlapp')
+    'Labs'  fullfile('02 Saccade RT', 'SaccadeRT.mlapp')
+    'Labs'  fullfile('03 Saccade Metrics', 'Metrics.mlapp')
+    'Labs'  fullfile('04 Stretch Receptor', 'StretchReceptor.mlapp')
+    'Tools' fullfile('00 Oscilloscope', 'Oscilloscope.mlapp')
     };
   for a = 1:size(apps, 1)
-    file = fullfile(root, apps{a, 3});
-    addShortcut(proj, file);
-    addShortcutToGroup(proj, file, apps{a, 1});    % button is labelled with the file name
+    file = fullfile(root, apps{a, 2});
+    sc = [];
+    for s = proj.Shortcuts(:)'
+      if strcmp(char(s.File), file), sc = s; end
+    end
+    if isempty(sc)
+      sc = addShortcut(proj, file);
+    end
+    % Group the button.  The call for this differs between releases.
+    try
+      addShortcutToGroup(proj, sc, apps{a, 1});
+    catch err
+      warning('configureLabProject:group', ...
+        'Could not put %s in group "%s": %s', apps{a, 2}, apps{a, 1}, err.message);
+    end
   end
 
-  fprintf('Created project "%s" in %s\n', proj.Name, root);
+  fprintf('Configured project "%s" in %s\n', proj.Name, root);
 end
