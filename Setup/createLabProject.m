@@ -15,7 +15,13 @@ function createLabProject
       'NSCI20100.prj already exists.  Delete it and resources/project first to rebuild.');
   end
 
-  proj = matlab.project.createProject(root, 'NSCI20100');   % -> NSCI20100.prj
+  % The argument order of createProject has varied between releases, so try
+  % (name, folder) first, then (folder, name).  Either gives NSCI20100.prj.
+  try
+    proj = matlab.project.createProject('NSCI20100', root);
+  catch
+    proj = matlab.project.createProject(root, 'NSCI20100');
+  end
 
   % Folders on the path.  Common Code includes subfolders (e.g. Export_Fig),
   % but not the Archive folders.
