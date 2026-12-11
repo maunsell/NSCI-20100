@@ -1,0 +1,54 @@
+function createLabProject
+% createLabProject  Build the NSCI 20100 MATLAB Project (run once).
+%
+% Creates NSCI20100.prj in the top-level code folder, puts every code folder
+% on the project path, and adds shortcut buttons for each lab app.  Normally
+% you only need this if the project files are lost or you add a new lab.
+% To use the labs, just open the project:  openProject('NSCI20100.prj')
+%
+% Requires MATLAB R2019b or later.  Run from anywhere; the folder is found
+% relative to this file.
+
+  root = fileparts(fileparts(mfilename('fullpath')));    % folder above Setup
+  if isfile(fullfile(root, 'NSCI20100.prj'))
+    error('createLabProject:exists', ...
+      'NSCI20100.prj already exists.  Delete it and resources/project first to rebuild.');
+  end
+
+  proj = matlab.project.createProject(root);
+  proj.Name = 'NSCI 20100';
+
+  % Track all files in the project (skips the .git folder automatically)
+  addFolderIncludingChildFiles(proj, root);
+
+  % Folders on the path.  Common Code includes subfolders (e.g. Export_Fig),
+  % but not the Archive folders.
+  commonRoot = fullfile(root, '00 Common Code');
+  commonDirs = strsplit(genpath(commonRoot), pathsep);
+  commonDirs = commonDirs(~cellfun(@isempty, commonDirs) & ...
+                          ~contains(commonDirs, 'Archive'));
+  labDirs = {'00 Oscilloscope', '01 Contrast Thresholds', '02 Saccade RT', ...
+             '03 Saccade Metrics', '04 Stretch Receptor'};
+  for d = 1:length(commonDirs)
+    addPath(proj, commonDirs{d});
+  end
+  for d = 1:length(labDirs)
+    addPath(proj, fullfile(root, labDirs{d}));
+  end
+
+  % Shortcut buttons on the Project tab: {group, unused, file}
+  apps = {
+    'Labs'  '01 Contrast Thresholds'  fullfile('01 Contrast Thresholds', 'ContrastThresholds.mlapp')
+    'Labs'  '02 Saccade RT'           fullfile('02 Saccade RT', 'SaccadeRT.mlapp')
+    'Labs'  '03 Saccade Metrics'      fullfile('03 Saccade Metrics', 'Metrics.mlapp')
+    'Labs'  '04 Stretch Receptor'     fullfile('04 Stretch Receptor', 'StretchReceptor.mlapp')
+    'Tools' 'Oscilloscope'            fullfile('00 Oscilloscope', 'Oscilloscope.mlapp')
+    };
+  for a = 1:size(apps, 1)
+    file = fullfile(root, apps{a, 3});
+    addShortcut(proj, file);
+    addShortcutToGroup(proj, file, apps{a, 1});    % button is labelled with the file name
+  end
+
+  fprintf('Created project "%s" in %s\n', proj.Name, root);
+end
