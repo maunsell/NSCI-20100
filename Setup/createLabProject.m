@@ -15,11 +15,7 @@ function createLabProject
       'NSCI20100.prj already exists.  Delete it and resources/project first to rebuild.');
   end
 
-  proj = matlab.project.createProject(root);
-  proj.Name = 'NSCI 20100';
-
-  % Track all files in the project (skips the .git folder automatically)
-  addFolderIncludingChildFiles(proj, root);
+  proj = matlab.project.createProject(root, 'NSCI20100');   % -> NSCI20100.prj
 
   % Folders on the path.  Common Code includes subfolders (e.g. Export_Fig),
   % but not the Archive folders.
@@ -29,11 +25,15 @@ function createLabProject
                           ~contains(commonDirs, 'Archive'));
   labDirs = {'00 Oscilloscope', '01 Contrast Thresholds', '02 Saccade RT', ...
              '03 Saccade Metrics', '04 Stretch Receptor'};
-  for d = 1:length(commonDirs)
-    addPath(proj, commonDirs{d});
+  pathDirs = [commonDirs, fullfile(root, labDirs)];
+
+  % A folder must be in the project before it can go on the project path.
+  % Add each one (with its files); this also pulls in their subfolders.
+  for d = 1:length(pathDirs)
+    addFolderIncludingChildFiles(proj, pathDirs{d});
   end
-  for d = 1:length(labDirs)
-    addPath(proj, fullfile(root, labDirs{d}));
+  for d = 1:length(pathDirs)
+    addPath(proj, pathDirs{d});
   end
 
   % Shortcut buttons on the Project tab: {group, unused, file}
