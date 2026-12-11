@@ -29,3 +29,6 @@ codegen/
 
 # Octave session info
 octave-workspace
+
+# macOS Finder view settings
+.DS_Store
