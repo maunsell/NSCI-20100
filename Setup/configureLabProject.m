@@ -60,13 +60,7 @@ function configureLabProject
     if isempty(sc)
       sc = addShortcut(proj, file);
     end
-    % Group the button.  The call for this differs between releases.
-    try
-      addShortcutToGroup(proj, sc, apps{a, 1});
-    catch err
-      warning('configureLabProject:group', ...
-        'Could not put %s in group "%s": %s', apps{a, 2}, apps{a, 1}, err.message);
-    end
+    sc.Group = apps{a, 1};    % puts the button in its Labs / Tools group
   end
 
   fprintf('Configured project "%s" in %s\n', proj.Name, root);
