@@ -15,13 +15,29 @@ function createLabProject
       'NSCI20100.prj already exists.  Delete it and resources/project first to rebuild.');
   end
 
-  % The argument order of createProject has varied between releases, so try
-  % (name, folder) first, then (folder, name).  Either gives NSCI20100.prj.
-  try
-    proj = matlab.project.createProject('NSCI20100', root);
-  catch
-    proj = matlab.project.createProject(root, 'NSCI20100');
+  % The createProject signature varies between releases, so try each form in
+  % turn and report every failure if none works.  Strings, not char vectors,
+  % since some forms reject char.
+  forms = {
+    @() matlab.project.createProject('Folder', string(root), 'Name', "NSCI20100")
+    @() matlab.project.createProject("NSCI20100", string(root))
+    @() matlab.project.createProject(string(root), "NSCI20100")
+    @() matlab.project.createProject(string(root))
+    };
+  proj = [];
+  msgs = strings(0, 1);
+  for f = 1:numel(forms)
+    try
+      proj = forms{f}();
+      break
+    catch err
+      msgs(end+1, 1) = sprintf('form %d: %s', f, err.message); %#ok<AGROW>
+    end
   end
+  if isempty(proj)
+    error('createLabProject:create', 'createProject failed:\n%s', strjoin(msgs, newline));
+  end
+  % The last form names the file blank_project.prj; rename it by hand if so.
 
   % Folders on the path.  Common Code includes subfolders (e.g. Export_Fig),
   % but not the Archive folders.
