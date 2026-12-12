@@ -54,7 +54,10 @@ Opening the project puts every code folder on the MATLAB path. Nothing else
 - **No compiled apps:** apps run as source inside the project. Compiling was
   rejected because LabJack (`loadlibrary`/`calllib`) and Psychtoolbox don't suit
   it, and compiled apps are harder to debug.
-- **Other fixed locations:** besides `dataRoot()`, `backupFile.m` copies data to
-  `~/Documents/Repository`, and `deleteOtherTaskFiles.m` moves old task folders to
-  `~/.Trash`.
+- **Other fixed locations:** besides `dataRoot()`, `backupFile.m` copies every data
+  file to `backupRoot()` (`~/Documents/NSCI20100_Backup`, set only in
+  `00 Common Code/backupRoot.m`) so data can be recovered if students forget it or
+  empty the Trash/Desktop. `deleteOtherTaskFiles.m` moves old task folders to
+  `~/.Trash` (an OS convention, left hardcoded). Lab Macs created before this
+  change may still have an old `~/Documents/Repository` folder.
 - Design notes on the code are in `Setup/Notes.txt` and `Coding Notes.docx`.

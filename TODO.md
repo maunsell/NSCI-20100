@@ -47,5 +47,3 @@ list which files are actually reachable; everything else is a candidate.
   Make the script do that so a rebuilt project includes it.
 - Verify the LabJack Exodriver install steps on a fresh Mac
   (`Setup/Install_LabJack_OSX.txt` is not re-verified on current macOS).
-- Decide whether `backupFile.m` (`~/Documents/Repository`) and
-  `deleteOtherTaskFiles.m` (`~/.Trash`) locations should stay hardcoded.
