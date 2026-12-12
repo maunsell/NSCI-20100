@@ -5,11 +5,11 @@ oscilloscope tool, each a MATLAB App Designer app, are run from one MATLAB Proje
 
 | Folder | App | Shortcut group |
 |---|---|---|
-| `01 Contrast Thresholds` | `ContrastThresholds.mlapp` | Labs |
-| `02 Saccade RT` | `SaccadeRT.mlapp` | Labs |
-| `03 Saccade Metrics` | `Metrics.mlapp` | Labs |
-| `04 Stretch Receptor` | `StretchReceptor.mlapp` | Labs |
-| `00 Oscilloscope` | `Oscilloscope.mlapp` | Tools |
+| `01 Contrast Thresholds` | `ContrastThresholds.mlapp` | Lab Applications |
+| `02 Saccade RT` | `SaccadeRT.mlapp` | Lab Applications |
+| `03 Saccade Metrics` | `Metrics.mlapp` | Lab Applications |
+| `04 Stretch Receptor` | `StretchReceptor.mlapp` | Lab Applications |
+| `00 Oscilloscope` | `Oscilloscope.mlapp` | Lab Applications |
 | `00 Common Code` | shared functions (LabJack, saving, plotting, Export_Fig) | — |
 
 The microscopy half of the course uses off-the-shelf software (Pylon, ImageJ);
@@ -20,7 +20,7 @@ see `Setup/Software Setup.docx`.
 1. Start MATLAB.
 2. Open the project: `openProject('~/Desktop/NSCI-20100 Code/NSCI20100.prj')`
    (or double-click `NSCI20100.prj` in the Current Folder browser).
-3. On the **Project** tab, click a shortcut button under **Labs** or **Tools**.
+3. On the **Project** tab, click a shortcut button under **Lab Applications**.
 
 Opening the project puts every code folder on the MATLAB path. Nothing else
 (no `startup.m`) is needed.

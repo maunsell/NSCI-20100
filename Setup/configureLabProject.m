@@ -45,11 +45,11 @@ function configureLabProject
   % Shortcut buttons on the Project tab: {group, file}.  Safe to re-run:
   % a shortcut that already exists is not added again.
   apps = {
-    'Labs'  fullfile('01 Contrast Thresholds', 'ContrastThresholds.mlapp')
-    'Labs'  fullfile('02 Saccade RT', 'SaccadeRT.mlapp')
-    'Labs'  fullfile('03 Saccade Metrics', 'Metrics.mlapp')
-    'Labs'  fullfile('04 Stretch Receptor', 'StretchReceptor.mlapp')
-    'Tools' fullfile('00 Oscilloscope', 'Oscilloscope.mlapp')
+    'Lab Applications' fullfile('01 Contrast Thresholds', 'ContrastThresholds.mlapp')
+    'Lab Applications' fullfile('02 Saccade RT', 'SaccadeRT.mlapp')
+    'Lab Applications' fullfile('03 Saccade Metrics', 'Metrics.mlapp')
+    'Lab Applications' fullfile('04 Stretch Receptor', 'StretchReceptor.mlapp')
+    'Lab Applications' fullfile('00 Oscilloscope', 'Oscilloscope.mlapp')
     % Scripts that start each app with the 'test' argument (instructor use).
     'Testing Mode' fullfile('00 Test Launchers', 'launchTestContrastThresholds.m')
     'Testing Mode' fullfile('00 Test Launchers', 'launchTestSaccadeRT.m')
@@ -66,7 +66,7 @@ function configureLabProject
     if isempty(sc)
       sc = addShortcut(proj, file);
     end
-    sc.Group = apps{a, 1};    % puts the button in its Labs / Tools group
+    sc.Group = apps{a, 1};    % puts the button in its Lab Applications / Testing Mode group
   end
 
   fprintf('Configured project "%s" in %s\n', proj.Name, root);
