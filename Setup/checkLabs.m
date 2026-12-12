@@ -255,22 +255,29 @@ function [vars, funs] = textNames(code)
 % found by pattern matching on the code (comments removed).  Over-inclusive.
   code = regexprep(code, '%[^\n]*', '');
   vars = {};  funs = {};
-  tok = @(pat) [regexp(code, pat, 'tokens'), {}];
-  words = @(t) regexp(strjoin([{''}, t{:}], ' '), '[A-Za-z]\w*', 'match');
-  vars = [vars, words(tok('(\w+)\s*(?:\([^)=]*\))?\s*=(?!=)'))];       % x = ..., x(i) = ...
-  vars = [vars, words(tok('\[([^\]=]*)\]\s*=(?!=)'))];                  % [a, b] = ...
-  vars = [vars, words(tok('catch\s+(\w+)'))];
-  vars = [vars, words(tok('for\s*\(?\s*(\w+)\s*='))];
-  vars = [vars, words(tok('@\(([^)]*)\)'))];                              % anonymous args
-  vars = [vars, words(tok('function\s+[^\n(]*\(([^)]*)\)'))];            % function args
-  vars = [vars, words(tok('function\s+\[?([^\n=]*?)\]?\s*='))];         % function outputs
+  vars = [vars, patternWords(code, '(\w+)\s*(?:\([^)=]*\))?\s*=(?!=)')];       % x = ..., x(i) = ...
+  vars = [vars, patternWords(code, '\[([^\]=]*)\]\s*=(?!=)')];                  % [a, b] = ...
+  vars = [vars, patternWords(code, 'catch\s+(\w+)')];
+  vars = [vars, patternWords(code, 'for\s*\(?\s*(\w+)\s*=')];
+  vars = [vars, patternWords(code, '@\(([^)]*)\)')];                              % anonymous args
+  vars = [vars, patternWords(code, 'function\s+[^\n(]*\(([^)]*)\)')];            % function args
+  vars = [vars, patternWords(code, 'function\s+\[?([^\n=]*?)\]?\s*=')];         % function outputs
   vars = [vars, {'private', 'public', 'protected', 'immutable'}];
   for blk = regexp(code, '(?ms)^\s*properties\b[^\n]*\n(.*?)^\s*end', 'tokens')
     vars = [vars, regexp(blk{1}{1}, '(?m)^\s*([A-Za-z]\w*)', 'tokens', 'once')]; %#ok<AGROW>
   end
-  funs = [funs, words(tok('function\s+(?:[^\n=(]*=\s*)?(\w+)'))];
+  funs = patternWords(code, 'function\s+(?:[^\n=(]*=\s*)?(\w+)');
   vars = [vars(:); funs(:)];
   vars = vars(~cellfun(@isempty, vars));
   vars = cellfun(@(c) char(c), vars, 'UniformOutput', false);
   funs = funs(:);
+end
+
+function w = patternWords(code, pat)
+% All identifier-like words found in the first capture group of PAT, as a 1xN cellstr.
+  w = {};
+  tk = regexp(code, pat, 'tokens');
+  for i = 1:numel(tk)
+    w = [w, regexp(tk{i}{1}, '[A-Za-z]\w*', 'match')]; %#ok<AGROW>
+  end
 end
