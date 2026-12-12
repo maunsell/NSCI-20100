@@ -256,7 +256,7 @@ function [vars, funs] = textNames(code)
   code = regexprep(code, '%[^\n]*', '');
   vars = {};  funs = {};
   tok = @(pat) [regexp(code, pat, 'tokens'), {}];
-  words = @(t) regexp(strjoin([t{:}], ' '), '[A-Za-z]\w*', 'match');
+  words = @(t) regexp(strjoin([{''}, t{:}], ' '), '[A-Za-z]\w*', 'match');
   vars = [vars, words(tok('(\w+)\s*(?:\([^)=]*\))?\s*=(?!=)'))];       % x = ..., x(i) = ...
   vars = [vars, words(tok('\[([^\]=]*)\]\s*=(?!=)'))];                  % [a, b] = ...
   vars = [vars, words(tok('catch\s+(\w+)'))];
