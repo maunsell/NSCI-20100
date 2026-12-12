@@ -87,17 +87,28 @@ function allOK = checkLabs
   % Scan the apps and the project files they use for names that are neither
   % variables nor anything MATLAB can find.  Heuristic: may give false WARNs.
   nMissing = 0;
-  for f = unique(filesScanned)
-    if ~startsWith(f{1}, root), continue; end
+  scanned = unique(filesScanned);
+  scanned = scanned(startsWith(scanned, root));
+  found = cell(size(scanned));
+  allDefined = {};
+  for i = 1:numel(scanned)
     try
-      missing = unresolvedNames(f{1});
+      [found{i}, defined] = unresolvedNames(scanned{i});
+      allDefined = [allDefined; defined(:)]; %#ok<AGROW>
     catch err
       nMissing = nMissing + 1;
-      report('WARN', sprintf('Could not scan %s for missing functions: %s', f{1}(numel(root)+2:end), err.message));
-      continue
+      report('WARN', sprintf('Could not scan %s for missing functions: %s', scanned{i}(numel(root)+2:end), err.message));
     end
-    for m = missing
-      report('WARN', sprintf('%s: ''%s'' is not a function or file on the path', f{1}(numel(root)+2:end), m{1}));
+  end
+  % Methods of objects are called as name(obj), so a name defined in any
+  % scanned file is accepted everywhere.  These come from MATLAB classes
+  % (timers, uitables, ...) or App Designer itself.
+  allDefined = [allDefined; {'start'; 'stop'; 'isvalid'; 'addStyle'; 'addChannel'; ...
+                'removeChannel'; 'streamConfigure'; 'createCallbackFcn'; ...
+                'registerApp'; 'runStartupFcn'}];
+  for i = 1:numel(scanned)
+    for m = setdiff(found{i}, allDefined)
+      report('WARN', sprintf('%s: ''%s'' is not a function or file on the path', scanned{i}(numel(root)+2:end), m{1}));
       nMissing = nMissing + 1;
     end
   end
@@ -168,7 +179,7 @@ function allOK = checkLabs
   end
 end
 
-function names = unresolvedNames(file)
+function [names, defined] = unresolvedNames(file)
 % Names used in FILE that exist neither as a variable/argument nor as a
 % function, class or file MATLAB can find.  Uses mtree; approximate.
   [~, ~, ext] = fileparts(file);
@@ -188,7 +199,7 @@ function names = unresolvedNames(file)
     end
   end
   for n = each(ofKind(T, 'EQUALS'))
-    known = [known; strs(mtfind(Left(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
+    known = [known; strs(mtfind(Tree(Left(n{1})), 'Kind', 'ID'))]; %#ok<AGROW>
   end
   for n = each(ofKind(T, 'FUNCTION'))
     known = [known; strs(Fname(n{1})); strs(mtfind(List(Ins(n{1})), 'Kind', 'ID')); ...
@@ -203,6 +214,9 @@ function names = unresolvedNames(file)
   for n = each(ofKind(T, 'CATCH'))
     known = [known; strs(Arg(n{1}))]; %#ok<AGROW>
   end
+  % Text-based backup for what the tree walk misses (kind names differ by release).
+  [textKnown, defined] = textNames(code);
+  known = [known; textKnown];
   cand = setdiff(used, known);   % cellstr
   names = {};
   for n = cand(:)'
@@ -234,4 +248,29 @@ function nodes = ofKind(T, kind)
   catch
     nodes = [];   % each() treats this as no nodes
   end
+end
+
+function [vars, funs] = textNames(code)
+% Names that are variables, arguments, properties or locally defined functions,
+% found by pattern matching on the code (comments removed).  Over-inclusive.
+  code = regexprep(code, '%[^\n]*', '');
+  vars = {};  funs = {};
+  tok = @(pat) [regexp(code, pat, 'tokens'), {}];
+  words = @(t) regexp(strjoin([t{:}], ' '), '[A-Za-z]\w*', 'match');
+  vars = [vars, words(tok('(\w+)\s*(?:\([^)=]*\))?\s*=(?!=)'))];       % x = ..., x(i) = ...
+  vars = [vars, words(tok('\[([^\]=]*)\]\s*=(?!=)'))];                  % [a, b] = ...
+  vars = [vars, words(tok('catch\s+(\w+)'))];
+  vars = [vars, words(tok('for\s*\(?\s*(\w+)\s*='))];
+  vars = [vars, words(tok('@\(([^)]*)\)'))];                              % anonymous args
+  vars = [vars, words(tok('function\s+[^\n(]*\(([^)]*)\)'))];            % function args
+  vars = [vars, words(tok('function\s+\[?([^\n=]*?)\]?\s*='))];         % function outputs
+  vars = [vars, {'private', 'public', 'protected', 'immutable'}];
+  for blk = regexp(code, '(?ms)^\s*properties\b[^\n]*\n(.*?)^\s*end', 'tokens')
+    vars = [vars, regexp(blk{1}{1}, '(?m)^\s*([A-Za-z]\w*)', 'tokens', 'once')]; %#ok<AGROW>
+  end
+  funs = [funs, words(tok('function\s+(?:[^\n=(]*=\s*)?(\w+)'))];
+  vars = [vars(:); funs(:)];
+  vars = vars(~cellfun(@isempty, vars));
+  vars = cellfun(@(c) char(c), vars, 'UniformOutput', false);
+  funs = funs(:);
 end
