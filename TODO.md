@@ -7,8 +7,9 @@ and small commits. "Done when" is a proposal; adjust before starting.
 Load each app headlessly and report missing functions, missing toolboxes and
 path problems, so breakage is found in one MATLAB run instead of one error at a
 time. Claude cannot run MATLAB, so this is the main way to shorten fix cycles.
-Done when: one command prints pass/fail per app and lists required products
-(can reuse the idea in `requiredProducts.m`).
+Status: `checkLabs` exists (project, products, path, duplicates, data folder, and
+a heuristic unresolved-function scan via mtree). Not yet run in MATLAB; expect to
+tune false WARNs. Headless app loading deliberately not done.
 
 ## 2. MATLAB test modes for each app
 A scripted run of each app (stimulus, analysis, save/plot paths) that can be

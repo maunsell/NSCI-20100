@@ -10,8 +10,9 @@ function allOK = checkLabs
 % Checks: the project is open and is the right one; each app file exists, is
 % in the project and has a shortcut; every MathWorks product the apps need is
 % installed; no stale startup.m or Archive folder is on the path; no function
-% name is defined twice on the path; the data folder is writable; LabJack
-% driver is present (WARN only: hardware labs need it).
+% name is defined twice on the path; every function an app (and the project
+% files it uses) calls can be found (WARN: heuristic, see unresolvedNames); the
+% data folder is writable; LabJack driver is present (WARN only).
 
   % Keep this list in step with configureLabProject.m.
   apps = {'01 Contrast Thresholds', 'ContrastThresholds.mlapp'
@@ -47,6 +48,7 @@ function allOK = checkLabs
     report('WARN', ['Could not list installed products: ' err.message]);
   end
   productsNeeded = {};
+  filesScanned = {};
   for a = 1:size(apps, 1)
     rel = fullfile(apps{a, 1}, apps{a, 2});
     file = fullfile(root, rel);
@@ -66,7 +68,8 @@ function allOK = checkLabs
       end
     end
     try
-      [~, pList] = matlab.codetools.requiredFilesAndProducts(file);
+      [fList, pList] = matlab.codetools.requiredFilesAndProducts(file);
+      filesScanned = [filesScanned, {file}, fList]; %#ok<AGROW>
       productsNeeded = [productsNeeded, {pList.Name}]; %#ok<AGROW>
     catch err
       report('WARN', ['Could not analyze dependencies of ' rel ': ' err.message]);
@@ -78,6 +81,27 @@ function allOK = checkLabs
     else
       report('FAIL', ['Required product NOT installed: ' p{1}]);
     end
+  end
+
+  %% Missing functions
+  % Scan the apps and the project files they use for names that are neither
+  % variables nor anything MATLAB can find.  Heuristic: may give false WARNs.
+  nMissing = 0;
+  for f = unique(filesScanned)
+    if ~startsWith(f{1}, root), continue; end
+    try
+      missing = unresolvedNames(f{1});
+    catch err
+      report('WARN', sprintf('Could not scan %s for missing functions: %s', f{1}(numel(root)+2:end), err.message));
+      continue
+    end
+    for m = missing
+      report('WARN', sprintf('%s: ''%s'' is not a function or file on the path', f{1}(numel(root)+2:end), m{1}));
+      nMissing = nMissing + 1;
+    end
+  end
+  if nMissing == 0
+    report('PASS', 'No unresolved function names found in the apps');
   end
 
   %% Path hygiene
@@ -141,4 +165,38 @@ function allOK = checkLabs
     if strcmp(level, 'FAIL'), nFail = nFail + 1; end
     if strcmp(level, 'WARN'), nWarn = nWarn + 1; end
   end
+end
+
+function names = unresolvedNames(file)
+% Names used in FILE that exist neither as a variable/argument nor as a
+% function, class or file MATLAB can find.  Uses mtree; approximate.
+  [~, ~, ext] = fileparts(file);
+  if strcmp(ext, '.mlapp')
+    code = matlab.internal.getCode(file);   % undocumented; errors become a WARN
+  else
+    code = fileread(file);
+  end
+  T = mtree(code);
+  used = unique(strs(mtfind(T, 'Kind', 'ID')));
+  skip = mtfind(T, 'Kind', {'PROPERTIES', 'EVENTS', 'ENUMERATION', 'GLOBAL', 'PERSISTENT'});
+  known = strs(mtfind(Tree(skip), 'Kind', 'ID'));
+  known = [known; strs(mtfind(Left(mtfind(T, 'Kind', 'EQUALS')), 'Kind', 'ID'))];
+  fn = mtfind(T, 'Kind', 'FUNCTION');
+  known = [known; strs(Fname(fn)); strs(mtfind(List(Ins(fn)), 'Kind', 'ID')); ...
+           strs(mtfind(List(Outs(fn)), 'Kind', 'ID'))];
+  known = [known; strs(mtfind(List(Left(mtfind(T, 'Kind', 'ANONFUN'))), 'Kind', 'ID'))];
+  known = [known; strs(mtfind(Index(mtfind(T, 'Kind', 'FOR')), 'Kind', 'ID'))];
+  known = [known; strs(Arg(mtfind(T, 'Kind', 'CATCH')))];
+  cand = setdiff(used, known);   % cellstr
+  names = {};
+  for n = cand(:)'
+    if exist(n{1}) == 0 %#ok<EXIST>
+      names{end+1} = n{1}; %#ok<AGROW>
+    end
+  end
+end
+
+function c = strs(node)
+% Names of an mtree node set as a column cellstr (empty-safe).
+  if isnull(node), c = cell(0, 1); else, c = cellstr(strings(node)); c = c(:); end
 end
