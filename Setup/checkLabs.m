@@ -92,6 +92,7 @@ function allOK = checkLabs
     try
       missing = unresolvedNames(f{1});
     catch err
+      nMissing = nMissing + 1;
       report('WARN', sprintf('Could not scan %s for missing functions: %s', f{1}(numel(root)+2:end), err.message));
       continue
     end
@@ -178,8 +179,10 @@ function names = unresolvedNames(file)
   end
   T = mtree(code);
   used = unique(strs(mtfind(T, 'Kind', 'ID')));
-  skip = mtfind(T, 'Kind', {'PROPERTIES', 'EVENTS', 'ENUMERATION', 'GLOBAL', 'PERSISTENT'});
-  known = strs(mtfind(Tree(skip), 'Kind', 'ID'));
+  known = cell(0, 1);
+  for k = {'PROPERTIES', 'EVENTS', 'ENUMERATION', 'GLOBAL', 'PERSISTENT'}
+    known = [known; strs(mtfind(Tree(mtfind(T, 'Kind', k{1})), 'Kind', 'ID'))]; %#ok<AGROW>
+  end
   known = [known; strs(mtfind(Left(mtfind(T, 'Kind', 'EQUALS')), 'Kind', 'ID'))];
   fn = mtfind(T, 'Kind', 'FUNCTION');
   known = [known; strs(Fname(fn)); strs(mtfind(List(Ins(fn)), 'Kind', 'ID')); ...
