@@ -52,8 +52,8 @@ Opening the project puts every code folder on the MATLAB path. Nothing else
   `proj = matlab.project.createProject; proj.Name = "NSCI20100"` and
   `run('Setup/configureLabProject.m')`.
 - **No compiled apps:** apps run as source inside the project. Compiling was
-  rejected because LabJack (`loadlibrary`/`calllib`) and Psychtoolbox don't suit
-  it, and compiled apps are harder to debug.
+  rejected because LabJack (`loadlibrary`/`calllib`) doesn't suit it, and
+  compiled apps are harder to debug.
 - **Other fixed locations:** besides `dataRoot()`, `backupFile.m` copies every data
   file to `backupRoot()` (`~/Documents/NSCI20100_Backup`, set only in
   `00 Common Code/backupRoot.m`) so data can be recovered if students forget it or

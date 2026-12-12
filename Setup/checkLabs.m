@@ -11,7 +11,7 @@ function allOK = checkLabs
 % in the project and has a shortcut; every MathWorks product the apps need is
 % installed; no stale startup.m or Archive folder is on the path; no function
 % name is defined twice on the path; the data folder is writable; LabJack
-% driver and Psychtoolbox are present (WARN only: hardware labs need them).
+% driver is present (WARN only: hardware labs need it).
 
   % Keep this list in step with configureLabProject.m.
   apps = {'01 Contrast Thresholds', 'ContrastThresholds.mlapp'
@@ -130,11 +130,6 @@ function allOK = checkLabs
     report('WARN', 'LabJack Exodriver not found in /usr/local/lib (needed for hardware labs; see Setup/Install_LabJack_OSX.txt)');
   else
     report('PASS', 'LabJack Exodriver found');
-  end
-  if exist('PsychtoolboxVersion', 'file')
-    report('PASS', 'Psychtoolbox found');
-  else
-    report('WARN', 'Psychtoolbox not found (only a problem if an app calls it)');
   end
 
   %% Summary

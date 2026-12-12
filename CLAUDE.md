@@ -7,8 +7,8 @@ Start with `README.md` (setup and maintenance). The project is `NSCI20100.prj`;
 ## Decisions already made (don't revisit without asking)
 - One MATLAB Project at the repo root. Students open it and click the Project-tab
   shortcut buttons (groups Lab Applications, Testing Mode). No `startup.m`.
-- No compiled standalone apps (LabJack `loadlibrary`/`calllib` and Psychtoolbox
-  don't suit it; harder for future instructors to debug).
+- No compiled standalone apps (LabJack `loadlibrary`/`calllib` doesn't
+  suit it; harder for future instructors to debug).
 - Double-click `.command` launchers were tried and dropped (slow, app exited at once).
 - Data location is set only in `00 Common Code/dataRoot.m` (`~/Desktop`).
 - Goals: works for the course; easy for future instructors to maintain (the
