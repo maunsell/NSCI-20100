@@ -183,24 +183,24 @@ function names = unresolvedNames(file)
   % time, so visit the nodes of each kind singly.
   known = cell(0, 1);
   for k = {'PROPERTIES', 'EVENTS', 'ENUMERATION', 'GLOBAL', 'PERSISTENT'}
-    for n = each(mtfind(T, 'Kind', k{1}))
+    for n = each(ofKind(T, k{1}))
       known = [known; strs(mtfind(Tree(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
     end
   end
-  for n = each(mtfind(T, 'Kind', 'EQUALS'))
+  for n = each(ofKind(T, 'EQUALS'))
     known = [known; strs(mtfind(Left(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
   end
-  for n = each(mtfind(T, 'Kind', 'FUNCTION'))
+  for n = each(ofKind(T, 'FUNCTION'))
     known = [known; strs(Fname(n{1})); strs(mtfind(List(Ins(n{1})), 'Kind', 'ID')); ...
              strs(mtfind(List(Outs(n{1})), 'Kind', 'ID'))]; %#ok<AGROW>
   end
-  for n = each(mtfind(T, 'Kind', 'ANONFUN'))
+  for n = each(ofKind(T, 'ANON'))
     known = [known; strs(mtfind(List(Left(n{1})), 'Kind', 'ID'))]; %#ok<AGROW>
   end
-  for n = each(mtfind(T, 'Kind', 'FOR'))
+  for n = each(ofKind(T, 'FOR'))
     known = [known; strs(mtfind(Index(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
   end
-  for n = each(mtfind(T, 'Kind', 'CATCH'))
+  for n = each(ofKind(T, 'CATCH'))
     known = [known; strs(Arg(n{1}))]; %#ok<AGROW>
   end
   cand = setdiff(used, known);   % cellstr
@@ -220,8 +220,18 @@ end
 function c = each(nodes)
 % The nodes of an mtree set as a 1xN cell of single nodes (empty-safe).
   c = {};
-  if isnull(nodes), return; end
+  if ~isa(nodes, 'mtree') || isnull(nodes), return; end
   for i = indices(nodes)
     c{end+1} = select(nodes, i); %#ok<AGROW>
+  end
+end
+
+function nodes = ofKind(T, kind)
+% Nodes of the given mtree kind; an empty set if this MATLAB has no such kind
+% (kind names differ between releases).
+  try
+    nodes = mtfind(T, 'Kind', kind);
+  catch
+    nodes = [];   % each() treats this as no nodes
   end
 end
