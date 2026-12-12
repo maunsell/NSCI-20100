@@ -164,15 +164,15 @@ methods
   end
   
    %% sampleImage -- draw a gabor and get the min and max pixels
-   function [minValue, maxValue] = sampleImage(obj, app, propertiesMat)
-     drawGabors(obj, app, propertiesMat);
+   % function [minValue, maxValue] = sampleImage(obj, app, propertiesMat)
+   %   drawGabors(obj, app, propertiesMat);
      %             Screen('Flip', obj.window);
      %             img = Screen('GetImage', obj.window);
-     minValue = min(min(min(img)));
-     maxValue = max(max(max(img)));
-     fprintf('Screen Test: contrast %.1f%%, min %d, %d, delta %d\n',...
-       propertiesMat(4) * 100.0, minValue, maxValue, maxValue - minValue);
-   end
+   %   minValue = min(min(min(img)));
+   %   maxValue = max(max(max(img)));
+   %   fprintf('Screen Test: contrast %.1f%%, min %d, %d, delta %d\n',...
+   %     propertiesMat(4) * 100.0, minValue, maxValue, maxValue - minValue);
+   % end
  end
 end
             
