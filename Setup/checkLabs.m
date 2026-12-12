@@ -107,7 +107,7 @@ function allOK = checkLabs
                 'removeChannel'; 'streamConfigure'; 'createCallbackFcn'; ...
                 'registerApp'; 'runStartupFcn'}];
   for i = 1:numel(scanned)
-    for m = setdiff(found{i}, allDefined)
+    for m = reshape(setdiff(found{i}, allDefined), 1, [])
       report('WARN', sprintf('%s: ''%s'' is not a function or file on the path', scanned{i}(numel(root)+2:end), m{1}));
       nMissing = nMissing + 1;
     end
