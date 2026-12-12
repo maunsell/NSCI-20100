@@ -179,17 +179,30 @@ function names = unresolvedNames(file)
   end
   T = mtree(code);
   used = unique(strs(mtfind(T, 'Kind', 'ID')));
+  % mtree navigation methods (Left, Ins, Arg, ...) accept only one node at a
+  % time, so visit the nodes of each kind singly.
   known = cell(0, 1);
   for k = {'PROPERTIES', 'EVENTS', 'ENUMERATION', 'GLOBAL', 'PERSISTENT'}
-    known = [known; strs(mtfind(Tree(mtfind(T, 'Kind', k{1})), 'Kind', 'ID'))]; %#ok<AGROW>
+    for n = each(mtfind(T, 'Kind', k{1}))
+      known = [known; strs(mtfind(Tree(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
+    end
   end
-  known = [known; strs(mtfind(Left(mtfind(T, 'Kind', 'EQUALS')), 'Kind', 'ID'))];
-  fn = mtfind(T, 'Kind', 'FUNCTION');
-  known = [known; strs(Fname(fn)); strs(mtfind(List(Ins(fn)), 'Kind', 'ID')); ...
-           strs(mtfind(List(Outs(fn)), 'Kind', 'ID'))];
-  known = [known; strs(mtfind(List(Left(mtfind(T, 'Kind', 'ANONFUN'))), 'Kind', 'ID'))];
-  known = [known; strs(mtfind(Index(mtfind(T, 'Kind', 'FOR')), 'Kind', 'ID'))];
-  known = [known; strs(Arg(mtfind(T, 'Kind', 'CATCH')))];
+  for n = each(mtfind(T, 'Kind', 'EQUALS'))
+    known = [known; strs(mtfind(Left(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
+  end
+  for n = each(mtfind(T, 'Kind', 'FUNCTION'))
+    known = [known; strs(Fname(n{1})); strs(mtfind(List(Ins(n{1})), 'Kind', 'ID')); ...
+             strs(mtfind(List(Outs(n{1})), 'Kind', 'ID'))]; %#ok<AGROW>
+  end
+  for n = each(mtfind(T, 'Kind', 'ANONFUN'))
+    known = [known; strs(mtfind(List(Left(n{1})), 'Kind', 'ID'))]; %#ok<AGROW>
+  end
+  for n = each(mtfind(T, 'Kind', 'FOR'))
+    known = [known; strs(mtfind(Index(n{1}), 'Kind', 'ID'))]; %#ok<AGROW>
+  end
+  for n = each(mtfind(T, 'Kind', 'CATCH'))
+    known = [known; strs(Arg(n{1}))]; %#ok<AGROW>
+  end
   cand = setdiff(used, known);   % cellstr
   names = {};
   for n = cand(:)'
@@ -202,4 +215,13 @@ end
 function c = strs(node)
 % Names of an mtree node set as a column cellstr (empty-safe).
   if isnull(node), c = cell(0, 1); else, c = cellstr(strings(node)); c = c(:); end
+end
+
+function c = each(nodes)
+% The nodes of an mtree set as a 1xN cell of single nodes (empty-safe).
+  c = {};
+  if isnull(nodes), return; end
+  for i = indices(nodes)
+    c{end+1} = select(nodes, i); %#ok<AGROW>
+  end
 end
