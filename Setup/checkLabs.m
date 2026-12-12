@@ -266,7 +266,8 @@ function [vars, funs] = textNames(code)
   for blk = regexp(code, '(?ms)^\s*properties\b[^\n]*\n(.*?)^\s*end', 'tokens')
     vars = [vars, regexp(blk{1}{1}, '(?m)^\s*([A-Za-z]\w*)', 'tokens', 'once')]; %#ok<AGROW>
   end
-  funs = patternWords(code, 'function\s+(?:[^\n=(]*=\s*)?(\w+)');
+  funs = [patternWords(code, 'function\s+(\w+)\s*[(\n]'), ...      % function name(args)
+          patternWords(code, 'function\s+[^\n=]*=\s*(\w+)')];     % function out = name(args)
   vars = [vars(:); funs(:)];
   vars = vars(~cellfun(@isempty, vars));
   vars = cellfun(@(c) char(c), vars, 'UniformOutput', false);
