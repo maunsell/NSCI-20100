@@ -8,8 +8,8 @@ Load each app headlessly and report missing functions, missing toolboxes and
 path problems, so breakage is found in one MATLAB run instead of one error at a
 time. Claude cannot run MATLAB, so this is the main way to shorten fix cycles.
 Status: `checkLabs` exists (project, products, path, duplicates, data folder, and
-a heuristic unresolved-function scan via mtree). Not yet run in MATLAB; expect to
-tune false WARNs. Headless app loading deliberately not done.
+a heuristic unresolved-function scan via mtree). Run in MATLAB: 0 FAIL, 2 WARN
+(`printf` typo and dead `cleanup(app.visStim)` call in `Metrics.mlapp`). Headless app loading deliberately not done.
 
 ## 2. MATLAB test modes for each app
 A scripted run of each app (stimulus, analysis, save/plot paths) that can be

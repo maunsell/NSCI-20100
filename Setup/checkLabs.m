@@ -105,7 +105,9 @@ function allOK = checkLabs
   % (timers, uitables, ...) or App Designer itself.
   allDefined = [allDefined; {'start'; 'stop'; 'isvalid'; 'addStyle'; 'addChannel'; ...
                 'removeChannel'; 'streamConfigure'; 'createCallbackFcn'; ...
-                'registerApp'; 'runStartupFcn'}];
+                'registerApp'; 'runStartupFcn'; ...
+                'Static'; 'Access'; 'Abstract'; 'Constant'; 'Hidden'; 'Sealed'; ...   % class attributes
+                'Exodriver'}];                                       % loadlibrary alias in labJackU6
   for i = 1:numel(scanned)
     for m = reshape(setdiff(found{i}, allDefined), 1, [])
       report('WARN', sprintf('%s: ''%s'' is not a function or file on the path', scanned{i}(numel(root)+2:end), m{1}));
