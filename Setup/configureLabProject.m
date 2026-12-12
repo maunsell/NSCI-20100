@@ -30,7 +30,7 @@ function configureLabProject
   commonDirs = commonDirs(~cellfun(@isempty, commonDirs) & ...
                           ~contains(commonDirs, 'Archive'));
   labDirs = {'00 Oscilloscope', '01 Contrast Thresholds', '02 Saccade RT', ...
-             '03 Saccade Metrics', '04 Stretch Receptor'};
+             '03 Saccade Metrics', '04 Stretch Receptor', '00 Test Launchers'};
   pathDirs = [commonDirs, fullfile(root, labDirs)];
 
   % A folder must be in the project before it can go on the project path.
@@ -50,6 +50,12 @@ function configureLabProject
     'Labs'  fullfile('03 Saccade Metrics', 'Metrics.mlapp')
     'Labs'  fullfile('04 Stretch Receptor', 'StretchReceptor.mlapp')
     'Tools' fullfile('00 Oscilloscope', 'Oscilloscope.mlapp')
+    % Scripts that start each app with the 'test' argument (instructor use).
+    'Testing Mode' fullfile('00 Test Launchers', 'launchTestContrastThresholds.m')
+    'Testing Mode' fullfile('00 Test Launchers', 'launchTestSaccadeRT.m')
+    'Testing Mode' fullfile('00 Test Launchers', 'launchTestMetrics.m')
+    'Testing Mode' fullfile('00 Test Launchers', 'launchTestStretchReceptor.m')
+    'Testing Mode' fullfile('00 Test Launchers', 'launchTestOscilloscope.m')
     };
   for a = 1:size(apps, 1)
     file = fullfile(root, apps{a, 2});
