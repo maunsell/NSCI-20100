@@ -256,7 +256,7 @@ function [vars, funs] = textNames(code)
 % Names that are variables, arguments, properties or locally defined functions,
 % found by pattern matching on the code (comments removed).  Over-inclusive.
   code = regexprep(code, '%[^\n]*', '');
-  vars = {};  funs = {};
+  vars = {};
   vars = [vars, patternWords(code, '(\w+)\s*(?:\([^)=]*\))?\s*=(?!=)')];       % x = ..., x(i) = ...
   vars = [vars, patternWords(code, '\[([^\]=]*)\]\s*=(?!=)')];                  % [a, b] = ...
   vars = [vars, patternWords(code, 'catch\s+(\w+)')];
