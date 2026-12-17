@@ -69,5 +69,11 @@ function configureLabProject
     sc.Group = apps{a, 1};    % puts the button in its Lab Applications / Testing Mode group
   end
 
+  % Custom icon + Dock entry for NSCI20100.prj (cd so the function is found)
+  oldDir = cd(fullfile(root, 'Setup'));
+  restoreDir = onCleanup(@() cd(oldDir));
+  installDockShortcut;
+  clear restoreDir;
+
   fprintf('Configured project "%s" in %s\n', proj.Name, root);
 end
