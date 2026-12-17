@@ -61,10 +61,25 @@ function ctDrawHitRates(app, drawOnly)
     % set(app.resultsTable, 'Data', tableData);
 
   % plot points and CIs (using errorbar), then fit curves and marker lines if enough blocks have been done
+  % One-time axes setup.  The axes use NextPlot = 'replace', so a plot call would reset the axes and delete
+  % the xlabel/ylabel text objects on every trial.  Recreating them each trial races with MATLAB's
+  % asynchronous label-interaction setup on a UIAxes and occasionally throws "Invalid or deleted object"
+  % at fast trial rates.  So we set scaling and labels once, and use cla (which leaves them alone).
+  if ~strcmp(app.axes1.XLabel.String, 'stimulus contrast (%)')
+    minX = 0.02;
+    set(app.axes1, 'xscale','log', 'xGrid', 'on', 'yGrid', 'off');
+    set(app.axes1, 'yTick', 0.0:0.1:1.0);
+    set(app.axes1, 'yTickLabel', {'0', '', '20', '', '40', '', '60', '', '80', '', '100'});
+    set(app.axes1, 'xTick', [minX; 0.03; 0.04; 0.05; 0.06; 0.07; 0.08; 0.09; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.8; 1.0]);
+    set(app.axes1, 'xTickLabel', [2:10, 20:10:60, 80, 100]);
+    xlabel(app.axes1, 'stimulus contrast (%)', 'fontSize', 14);
+    ylabel(app.axes1, 'hit rate (%)', 'fontSize', 14);
+  end
+  cla(app.axes1);                                     % remove old lines only; keeps labels (don't use 'cla reset')
+  hold(app.axes1, 'on');
   x = app.testContrasts';                             % test values for all base contrasts
   errorbar(app.axes1, x, hitRate', errNeg', errPos', 'o', 'LineWidth', 1.0, 'markerfacecolor', [0.5, 0.5, 0.5], ...
     'MarkerSize', 8);
-  hold(app.axes1, 'on');
   plot(app.axes1, [0.02, 1.0], [0.75, 0.75], 'color', [0.75, 0.75, 0.75]);  % mark threshold level
   plot(app.axes1, [0.02, 1.0], [0.5, 0.5], 'color', [0.75, 0.75, 0.75]);    % mark chance level
   set(app.axes1, 'ColorOrderIndex', 1)                % reset the color order post 2014 version
@@ -74,17 +89,7 @@ function ctDrawHitRates(app, drawOnly)
   % vertical lines marking the base contrasts
   plot(app.axes1, repmat(app.baseContrasts, 2, 1), repmat([0; 1], 1, app.numBases));
 
-  %   Set up the axis scaling and labeling
-  minX = 0.02;
-  axis(app.axes1, [minX, 1.0, 0.0 1.0]);
-  set(app.axes1, 'xGrid', 'on', 'yGrid', 'off');
-  set(app.axes1, 'yTick', 0.0:0.1:1.0);
-  set(app.axes1, 'yTickLabel', {'0', '', '20', '', '40', '', '60', '', '80', '', '100'});
-  set(app.axes1, 'xTick', [minX; 0.03; 0.04; 0.05; 0.06; 0.07; 0.08; 0.09; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.8; 1.0]);
-  set(app.axes1, 'xTickLabel', [2:10, 20:10:60, 80, 100]);
-  xlabel(app.axes1, 'stimulus contrast (%)', 'fontSize', 14);
-  ylabel(app.axes1, 'hit rate (%)', 'fontSize', 14);
-  set(app.axes1, 'xscale','log');
+  axis(app.axes1, [0.02, 1.0, 0.0 1.0]);              % limits can change with plot contents, so set each time
   hold(app.axes1, 'off');
 end
 
