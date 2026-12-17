@@ -1,6 +1,19 @@
-function ax = ctLinearFits(app)
+function ax = ctLinearFits(app, hidden)
+% hidden (optional, default false): build the figure without showing it
 
-fig = figure(10);
+if nargin < 2
+  hidden = false;
+end
+fig = findall(groot, 'Type', 'figure', 'Number', 10);
+if isempty(fig)
+  if hidden
+    fig = figure('Number', 10, 'Visible', 'off');
+  else
+    fig = figure(10);
+  end
+elseif ~hidden
+  figure(fig);                                % bring existing figure forward
+end
 clf(fig);
 ax = axes(fig);
 
