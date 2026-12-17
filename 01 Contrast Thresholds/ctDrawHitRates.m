@@ -85,7 +85,12 @@ function ctDrawHitRates(app, drawOnly)
   plot(app.axes1, [0.02, 1.0], [0.5, 0.5], 'color', [0.75, 0.75, 0.75]);    % mark chance level
   set(app.axes1, 'ColorOrderIndex', 1)                % reset the color order post 2014 version
   % plot fitted functions
-  plot(app.axes1, app.fitXValues', app.fitYValues', '-');
+  % (only bases that have been fit; each keeps its own color so it matches its base-contrast line)
+  numColors = size(app.axes1.ColorOrder, 1);
+  for b = find(app.blocksFit > 0)
+    set(app.axes1, 'ColorOrderIndex', mod(b - 1, numColors) + 1);
+    plot(app.axes1, app.fitXValues(b, :), app.fitYValues(b, :), '-');
+  end
   set(app.axes1, 'ColorOrderIndex', 1);               % reset the color order post 2014 version
   % vertical lines marking the base contrasts
   plot(app.axes1, repmat(app.baseContrasts, 2, 1), repmat([0; 1], 1, app.numBases));
