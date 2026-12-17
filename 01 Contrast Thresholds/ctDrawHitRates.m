@@ -68,6 +68,7 @@ function ctDrawHitRates(app, drawOnly)
   if ~strcmp(app.axes1.XLabel.String, 'stimulus contrast (%)')
     minX = 0.02;
     set(app.axes1, 'xscale','log', 'xGrid', 'on', 'yGrid', 'off');
+    set(app.axes1, 'Layer', 'top');                   % draw axis lines over the data (fit curves sit on y = 0 until fitted)
     set(app.axes1, 'yTick', 0.0:0.1:1.0);
     set(app.axes1, 'yTickLabel', {'0', '', '20', '', '40', '', '60', '', '80', '', '100'});
     set(app.axes1, 'xTick', [minX; 0.03; 0.04; 0.05; 0.06; 0.07; 0.08; 0.09; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.8; 1.0]);
