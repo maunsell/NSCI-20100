@@ -18,13 +18,7 @@ instructors. Design decision for the owner before starting.
 `00 Common Code` is used by all four labs, so ask for a plan before changes
 there and run `checkLabs` afterwards.
 
-## 5. Parallel audits (optional)
-Per-lab audits (deprecated functions, hardcoded paths, unused files) can run as
-parallel subagents. Faster but costs more tokens; ask first.
-
 ## Other open items
 - `Setup/checkLabs.m` was added to the project by hand, so
   `Setup/configureLabProject.m` does not yet add it (or put `Setup` on the path).
   Make the script do that so a rebuilt project includes it.
-- Verify the LabJack Exodriver install steps on a fresh Mac
-  (`Setup/Install_LabJack_OSX.txt` is not re-verified on current macOS).
