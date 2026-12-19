@@ -124,7 +124,7 @@ set(lgd, 'Position', [0.64,  0.8275, 0.1, 0.08]);
 
 % ---- Add OLS and WLS text boxes inside plot area ----
 olsText = {
-  sprintf('Ordinary: Y = %.2f + %.2f X', ols_beta(1), ols_beta(2))
+  sprintf('Y = %.2f + %.2f X', ols_beta(1), ols_beta(2))
   sprintf('Intercept 95%% CI:[%.2f, %.2f]', ci95_ols_intercept(1), ci95_ols_intercept(2))
   sprintf('t = %.2f, p = %.3f', t_ols, p_ols)
   };
