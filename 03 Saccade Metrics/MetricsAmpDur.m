@@ -5,14 +5,20 @@ classdef MetricsAmpDur < handle
   properties
     accFit
     ampLabels
-    boxHandles = []           % graphics objects made by the last boxplot call (deleted before the next)
-    fitAccLine                % constant-acceleration fit line (persistent; updated in place)
-    fitLegend                 % legend for the two fit lines (persistent; shown only when fits exist)
-    fitSpeedLine              % constant-speed fit line
     lastN
     n
     reactTimesMS
     speedFit
+  end
+
+  % Graphics handles must be Transient: this object is saved to the data files, and a saved graphics
+  % object loads back as an orphan (no parent axes) that still looks valid, so plots would update the
+  % orphan instead of the real axes.
+  properties (Transient)
+    boxHandles = []           % graphics objects made by the last boxplot call (deleted before the next)
+    fitAccLine                % constant-acceleration fit line (persistent; updated in place)
+    fitLegend                 % legend for the two fit lines (persistent; shown only when fits exist)
+    fitSpeedLine              % constant-speed fit line
   end
 
   methods
@@ -194,6 +200,9 @@ classdef MetricsAmpDur < handle
     function have = haveFitObjects(obj)
       h = [obj.fitSpeedLine, obj.fitAccLine, obj.fitLegend];
       have = numel(h) == 3 && all(isgraphics(h));
+      if have                                             % orphans (no parent) come from data files saved by older versions
+        have = ~any(arrayfun(@(x) isempty(x.Parent), h));
+      end
     end
 
     %% makeFitObjects -- create the (initially empty) fit lines and legend once, after the axes are cleared
