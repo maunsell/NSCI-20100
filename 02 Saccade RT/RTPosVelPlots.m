@@ -143,10 +143,10 @@ classdef RTPosVelPlots < handle
       % Labels and calibrated ticks
       if saccades.degPerV > 0
         calibratedLabels(obj, app.posAxes, saccades.degPerV, 2);
-        ylabel(app.posAxes, 'Eye Position (deg)', 'FontSize', 14, 'FontWeight', 'bold');
+        app.posAxes.YLabel.String = 'Eye Position (deg)';
       else
         set(app.posAxes, 'YTickMode', 'auto', 'YTickLabelMode', 'auto');
-        ylabel(app.posAxes, 'Analog Input (V)', 'FontSize', 14, 'FontWeight', 'bold');
+        app.posAxes.YLabel.String = 'Analog Input (V)';
       end
 
       % Vertical event markers
@@ -229,10 +229,10 @@ classdef RTPosVelPlots < handle
       % Labels and calibrated ticks
       if saccades.degPerSPerV > 0
         calibratedLabels(obj, app.velAxes, saccades.degPerSPerV, 100);
-        ylabel(app.velAxes, 'Eye Speed (deg/s)', 'FontSize', 14, 'FontWeight', 'bold');
+        app.velAxes.YLabel.String = 'Eye Speed (deg/s)';
       else
         set(app.velAxes, 'YTickMode', 'auto', 'YTickLabelMode', 'auto');
-        ylabel(app.velAxes, 'Analog Input (dV/dt)', 'FontSize', 14, 'FontWeight', 'bold');
+        app.velAxes.YLabel.String = 'Analog Input (dV/dt)';
       end
 
       % Vertical event markers
