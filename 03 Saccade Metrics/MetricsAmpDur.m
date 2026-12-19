@@ -5,6 +5,10 @@ classdef MetricsAmpDur < handle
   properties
     accFit
     ampLabels
+    boxHandles = []           % graphics objects made by the last boxplot call (deleted before the next)
+    fitAccLine                % constant-acceleration fit line (persistent; updated in place)
+    fitLegend                 % legend for the two fit lines (persistent; shown only when fits exist)
+    fitSpeedLine              % constant-speed fit line
     lastN
     n
     reactTimesMS
@@ -56,12 +60,13 @@ classdef MetricsAmpDur < handle
       obj.accFit = NaN;
       obj.speedFit = NaN;
 
-      cla(app.ampDurAxes);
+      cla(app.ampDurAxes);                      % user-initiated, so a full rebuild here is fine
       xlim(app.ampDurAxes, [0 1]);
       ylim(app.ampDurAxes, [0 1]);
 
       initializeAxes(obj, app);
       doTitle(obj, app);
+      makeFitObjects(obj, app);
     end
 
     %% initializeAxes
@@ -72,9 +77,12 @@ classdef MetricsAmpDur < handle
 
     %% doTitle
     function doTitle(~, app)
-      title(app.ampDurAxes, ...
-        sprintf('Duration v. Amplitude (n≥%d)', app.blocksDone), ...
-        'FontSize', 12, 'FontWeight', 'Bold');
+      titleString = sprintf('Duration v. Amplitude (n≥%d)', app.blocksDone);
+      if isempty(app.ampDurAxes.Title.String)
+        title(app.ampDurAxes, titleString, 'FontSize', 12, 'FontWeight', 'Bold');  % first time: create it
+      elseif ~strcmp(app.ampDurAxes.Title.String, titleString)
+        app.ampDurAxes.Title.String = titleString;                                 % later: just change the text
+      end
     end
 
     %% plotAmpDur
@@ -88,16 +96,31 @@ classdef MetricsAmpDur < handle
       quartiles = prctile(plotData, [25 75]);
       [maxQ, indexMax] = max(max(quartiles));
 
-      cla(app.ampDurAxes);
-
-      boxplot(app.ampDurAxes, plotData, ...
+      % Update in place rather than rebuilding the axes (cla + labels + title + legend) on every plot.
+      % Rebuilding deletes and recreates axes text objects, which can race with MATLAB's asynchronous
+      % label-interaction setup ("Invalid or deleted object" errors).  Only the old boxplot objects
+      % are deleted; the labels, title, fit lines and legend persist and are updated.
+      ax = app.ampDurAxes;
+      if ~isgraphics(obj.fitSpeedLine) || ~isgraphics(obj.fitAccLine)
+        makeFitObjects(obj, app);                         % axes were cleared or never set up
+      end
+      delete(obj.boxHandles(isgraphics(obj.boxHandles)));
+      before = ax.Children;
+      boxplot(ax, plotData, ...
         'Labels', obj.ampLabels, ...
         'Notch', 'on', ...
         'Whisker', 0, ...
         'Positions', app.offsetsDeg, ...
         'Symbol', '');
-
-      initializeAxes(obj, app);
+      after = ax.Children;
+      obj.boxHandles = after(~ismember(after, before));   % remember what boxplot made so we can delete it next time
+      fits = [obj.fitSpeedLine; obj.fitAccLine];
+      others = after(~ismember(after, fits));
+      ax.Children = [fits; others];                       % keep the fit lines in front of the boxes
+      % Self-heal in case boxplot reset the axes (it should not while hold is on)
+      if ~strcmp(ax.XLabel.String, 'Saccade Amplitude (deg)')
+        initializeAxes(obj, app);
+      end
 
       % Preserve boxplot-generated x-limits, but set y-limits explicitly
       xL = xlim(app.ampDurAxes);
@@ -114,11 +137,14 @@ classdef MetricsAmpDur < handle
 
     %% plotFits -- add fit functions to the amplitude/duration plot
     function plotFits(obj, app)
-      if isnan(obj.accFit) || isnan(obj.speedFit)
+      if ~isgraphics(obj.fitSpeedLine) || ~isgraphics(obj.fitAccLine)
+        makeFitObjects(obj, app);
+      end
+      if isnan(obj.accFit) || isnan(obj.speedFit)         % no fits yet: hide the lines and legend
+        set([obj.fitSpeedLine, obj.fitAccLine], 'XData', NaN, 'YData', NaN);
+        obj.fitLegend.Visible = 'off';
         return;
       end
-
-      hold(app.ampDurAxes, 'on');
 
       posX = 0:max(app.offsetsDeg);
       negX = min(app.offsetsDeg):0;
@@ -126,19 +152,26 @@ classdef MetricsAmpDur < handle
       % Constant-speed fit
       posY = polyval([1000.0 / obj.speedFit, 0], posX);
       negY = -polyval([1000.0 / obj.speedFit, 0], negX);
-      plot(app.ampDurAxes, [negX, posX], [negY, posY], ':r');
+      set(obj.fitSpeedLine, 'XData', [negX, posX], 'YData', [negY, posY]);
 
       % Constant-acceleration fit
       posY = sqrt(polyval([4.0 / (obj.accFit / 1000000), 0], posX));
       negY = sqrt(-polyval([4.0 / (obj.accFit / 1000000), 0], negX));
-      plot(app.ampDurAxes, [negX, posX], [negY, posY], ':b');
+      set(obj.fitAccLine, 'XData', [negX, posX], 'YData', [negY, posY]);
 
-      legend(app.ampDurAxes, ...
-        {'const. speed', 'const. accel.'}, ...
-        'Location', 'north', ...
-        'Box', 'off');
+      obj.fitLegend.Visible = 'on';
+    end
 
-      hold(app.ampDurAxes, 'off');
+    %% makeFitObjects -- create the (initially empty) fit lines and legend once, after the axes are cleared
+    function makeFitObjects(obj, app)
+      ax = app.ampDurAxes;
+      hold(ax, 'on');                                     % stays on: keeps boxplot/plot from resetting the axes
+      obj.boxHandles = [];
+      obj.fitSpeedLine = plot(ax, NaN, NaN, ':r');
+      obj.fitAccLine = plot(ax, NaN, NaN, ':b');
+      obj.fitLegend = legend(ax, [obj.fitSpeedLine, obj.fitAccLine], {'const. speed', 'const. accel.'}, ...
+        'Location', 'north', 'Box', 'off', 'AutoUpdate', 'off');
+      obj.fitLegend.Visible = 'off';
     end
 
     %% writeAmpDurData
