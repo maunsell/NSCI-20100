@@ -90,6 +90,7 @@ classdef MetricsFits < handle
       obj.fitsValid = true;
       app.ampDur.accFit = accSlope;
       app.ampDur.speedFit = speedSlope;
+      plotFits(app.ampDur, app);                % show the fit curves now, whatever fit values were stored with loaded data
     end
 
     %% clearAll
