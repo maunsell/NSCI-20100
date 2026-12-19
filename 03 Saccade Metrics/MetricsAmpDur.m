@@ -113,13 +113,25 @@ classdef MetricsAmpDur < handle
         'Positions', app.offsetsDeg, ...
         'Symbol', '');
       after = ax.Children;
-      obj.boxHandles = after(~ismember(after, before));   % remember what boxplot made so we can delete it next time
-      fits = [obj.fitSpeedLine; obj.fitAccLine];
-      others = after(~ismember(after, fits));
-      ax.Children = [fits; others];                       % keep the fit lines in front of the boxes
+      if haveFitObjects(obj)
+        newHandles = after(~isIn(obj, after, before));    % what boxplot just made
+      else                                                % boxplot reset the axes and took our fit lines with it
+        newHandles = after;
+      end
+      if ~haveFitObjects(obj)
+        makeFitObjects(obj, app);                         % (this also sets hold on again)
+      end
+      obj.boxHandles = newHandles;                        % remember them so we can delete them next time
       % Self-heal in case boxplot reset the axes (it should not while hold is on)
       if ~strcmp(ax.XLabel.String, 'Saccade Amplitude (deg)')
         initializeAxes(obj, app);
+      end
+      % Keep the fit lines in front of the boxes.  Cosmetic only, so never let it stop the plot.
+      try
+        kids = ax.Children;                               % use the current list so it is a true permutation
+        isFit = isIn(obj, kids, [obj.fitSpeedLine, obj.fitAccLine]);
+        ax.Children = [kids(isFit); kids(~isFit)];
+      catch
       end
 
       % Preserve boxplot-generated x-limits, but set y-limits explicitly
@@ -160,6 +172,14 @@ classdef MetricsAmpDur < handle
       set(obj.fitAccLine, 'XData', [negX, posX], 'YData', [negY, posY]);
 
       obj.fitLegend.Visible = 'on';
+    end
+
+    %% isIn -- elementwise test of which handles in list are also in set (works for mixed graphics classes)
+    function tf = isIn(~, list, set)
+      tf = false(size(list));
+      for i = 1:numel(list)
+        tf(i) = any(list(i) == set(:));
+      end
     end
 
     %% haveFitObjects -- true if the fit lines and legend exist (isgraphics([]) is empty, not false, so test size first)
