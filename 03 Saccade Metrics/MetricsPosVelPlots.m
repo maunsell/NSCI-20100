@@ -182,10 +182,10 @@ classdef MetricsPosVelPlots < handle
             yTicks = [fliplr(-app.offsetsDeg(1:obj.halfOffsets)), 0, app.offsetsDeg(1:obj.halfOffsets)] / saccades.degPerV;
             yLabels = arrayfun(@(x) num2str(x * saccades.degPerV, '%.0f'), yTicks, 'UniformOutput', false);
             set(app.avgPosAxes, 'YTick', yTicks, 'YTickLabel', yLabels);
-            ylabel(app.avgPosAxes, 'Avg Eye Position (deg)', 'FontSize', 14);
+            app.avgPosAxes.YLabel.String = 'Avg Eye Position (deg)';
           else
             set(app.avgPosAxes, 'YTickMode', 'auto', 'YTickLabelMode', 'auto');
-            ylabel(app.avgPosAxes, 'Analog Input (V)', 'FontSize', 14);
+            app.avgPosAxes.YLabel.String = 'Analog Input (V)';
           end
         end
       end
@@ -201,10 +201,10 @@ classdef MetricsPosVelPlots < handle
 
       if saccades.degPerV > 0
         calibratedLabels(obj, app.posAxes, saccades.degPerV, 2);
-        ylabel(app.posAxes, 'Eye Position (deg)', 'FontSize', 14);
+        app.posAxes.YLabel.String = 'Eye Position (deg)';
       else
         set(app.posAxes, 'YTickMode', 'auto', 'YTickLabelMode', 'auto');
-        ylabel(app.posAxes, 'Analog Input (V)', 'FontSize', 14);
+        app.posAxes.YLabel.String = 'Analog Input (V)';
       end
 
       yL = ylim(app.posAxes);
@@ -279,19 +279,19 @@ classdef MetricsPosVelPlots < handle
 
       if saccades.degPerSPerV > 0
         calibratedLabels(obj, app.velAxes, saccades.degPerSPerV, 100);
-        ylabel(app.velAxes, 'Eye Speed (deg/s)', 'FontSize', 14);
+        app.velAxes.YLabel.String = 'Eye Speed (deg/s)';
 
         if mustPlot && sum(app.numSummed) > 0
           calibratedLabels(obj, app.avgVelAxes, saccades.degPerSPerV, 100);
-          ylabel(app.avgVelAxes, 'Avg Eye Speed (deg/s)', 'FontSize', 14);
+          app.avgVelAxes.YLabel.String = 'Avg Eye Speed (deg/s)';
         end
       else
         set(app.velAxes, 'YTickMode', 'auto', 'YTickLabelMode', 'auto');
-        ylabel(app.velAxes, 'Analog Input (dV/dt)', 'FontSize', 14);
+        app.velAxes.YLabel.String = 'Analog Input (dV/dt)';
 
         if mustPlot
           set(app.avgVelAxes, 'YTickMode', 'auto', 'YTickLabelMode', 'auto');
-          ylabel(app.avgVelAxes, 'Analog Input (dV/dt)', 'FontSize', 14);
+          app.avgVelAxes.YLabel.String = 'Analog Input (dV/dt)';
         end
       end
 

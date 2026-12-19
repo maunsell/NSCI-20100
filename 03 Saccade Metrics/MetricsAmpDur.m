@@ -71,8 +71,16 @@ classdef MetricsAmpDur < handle
 
     %% initializeAxes
     function initializeAxes(~, app)
-      xlabel(app.ampDurAxes, 'Saccade Amplitude (deg)', 'FontSize', 14);
-      ylabel(app.ampDurAxes, 'Saccade Duration (ms)', 'FontSize', 14);
+      % Create the labels with their font size only the first time.  Calling xlabel/ylabel with 'FontSize'
+      % again later makes the labels larger than the ones created at startup, so afterwards change only the text.
+      ax = app.ampDurAxes;
+      if isempty(ax.XLabel.String)
+        xlabel(ax, 'Saccade Amplitude (deg)', 'FontSize', 14);
+        ylabel(ax, 'Saccade Duration (ms)', 'FontSize', 14);
+      else
+        ax.XLabel.String = 'Saccade Amplitude (deg)';
+        ax.YLabel.String = 'Saccade Duration (ms)';
+      end
     end
 
     %% doTitle
