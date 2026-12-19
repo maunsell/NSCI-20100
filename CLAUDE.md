@@ -24,4 +24,7 @@ Start with `README.md` (setup and maintenance). The project is `NSCI20100.prj`;
   before long answers; keep replies concise.
 - Small, focused commits, each revertable alone. Commit with
   `--author="Claude <noreply@anthropic.com>"`. Never push without asking.
+- Claude may delete stale git lock files (`.git/*.lock`, `.git/objects/maintenance.lock`)
+  when a commit is blocked by one. In Cowork, request delete access first
+  (`allow_cowork_file_delete`). Delete nothing else without asking.
 - Planned upgrades and open items are listed in `TODO.md`.
