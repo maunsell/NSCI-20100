@@ -58,18 +58,19 @@ classdef MetricsPosVelPlots < handle
     %%
     % Titles are created (with their font) the first time.  After that only the text is changed, and only if it
     % differs, so the title objects aren't recreated on every trial.
-    function updateTitles(~, app)
-      setTitle(app.posAxes, 'Eye Position');
-      setTitle(app.velAxes, 'Eye Speed');
-      setTitle(app.avgPosAxes, sprintf('Average Positions (n≥%d)', app.blocksDone));
-      setTitle(app.avgVelAxes, sprintf('Average Speeds (n≥%d)', app.blocksDone));
+    function updateTitles(obj, app)
+      setTitle(obj, app.posAxes, 'Eye Position');
+      setTitle(obj, app.velAxes, 'Eye Speed');
+      setTitle(obj, app.avgPosAxes, sprintf('Average Positions (n≥%d)', app.blocksDone));
+      setTitle(obj, app.avgVelAxes, sprintf('Average Speeds (n≥%d)', app.blocksDone));
+    end
 
-      function setTitle(ax, str)
-        if isempty(ax.Title.String)
-          title(ax, str, 'FontSize', 12, 'FontWeight', 'bold');
-        elseif ~strcmp(ax.Title.String, str)
-          ax.Title.String = str;
-        end
+    %%
+    function setTitle(~, ax, str)
+      if isempty(ax.Title.String)
+        title(ax, str, 'FontSize', 12, 'FontWeight', 'bold');
+      elseif ~strcmp(ax.Title.String, str)
+        ax.Title.String = str;
       end
     end
 
