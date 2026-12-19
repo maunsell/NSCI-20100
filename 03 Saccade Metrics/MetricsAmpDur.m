@@ -116,7 +116,10 @@ classdef MetricsAmpDur < handle
       % are deleted; the labels, title, fit lines and legend persist and are updated.
       ax = app.ampDurAxes;
       if ~haveFitObjects(obj)
-        makeFitObjects(obj, app);                         % axes were cleared or never set up
+        % First plot for this object (startup, or a data load that replaced app.ampDur).  Anything already in
+        % the axes belongs to a previous object, so clear it.  cla leaves the labels and title alone.
+        cla(ax);
+        makeFitObjects(obj, app);
       end
       delete(obj.boxHandles(isgraphics(obj.boxHandles)));
       before = ax.Children;
