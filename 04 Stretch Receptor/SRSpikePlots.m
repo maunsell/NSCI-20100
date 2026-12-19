@@ -5,8 +5,10 @@ classdef SRSpikePlots < handle
   properties
     clearingTrig
     contThresholdLine
+    contSetupKey            % settings the continuous axes were last built for (rebuild only if changed)
     contSnippets
     lastThresholdV = NaN    % last threshold value displayed
+    trigSetupKey            % settings the triggered axes were last built for
     samplesPlotted          % number of samples plotted in the continuous plot
     singleSpikeDisplayed
     triggerDivisions        % number of horizontal division in the triggered plot
@@ -46,16 +48,31 @@ classdef SRSpikePlots < handle
     end
     
     % clearContPlot -- clear the continuous trace plot
+    % The axes (ticks, labels, threshold line) are only rebuilt when a setting that affects them has
+    % changed.  Otherwise we just blank the snippets.  Rebuilding deletes and recreates axes text objects,
+    % which can race with MATLAB's asynchronous label-interaction setup ("Invalid or deleted object").
     function clearContPlot(obj, app)
       obj.samplesPlotted = 0;
+      key = [app.vPerDiv, app.vDivs, app.contMSPerDiv, app.contTimeDivs, app.contSamples, app.lbj.SampleRateHz];
+      if ~isequal(key, obj.contSetupKey) || ~isgraphics(obj.contThresholdLine)
+        setupContAxes(obj, app);
+        obj.contSetupKey = key;
+      else
+        clearSnippets(obj.contSnippets, app);
+      end
+      obj.contThresholdLine.YData = app.thresholdV * [1 1];
+    end
+
+    % setupContAxes -- (re)build the continuous axes: limits, ticks, labels, threshold line, snippets
+    function setupContAxes(obj, app)
       maxV = app.vPerDiv * app.vDivs / 2;
       vLimit = app.vDivs / 2 * app.vPerDiv;
       yTickLabels = cell(app.vDivs, 1);
       for t = 1:app.vDivs + 1
         yTickLabels{t} = sprintf('%.1f', (t - app.vDivs/2 - 1) * app.vPerDiv);
       end
-      cla(app.vContAxes);
-      hold(app.vContAxes, 'off');
+      cla(app.vContAxes);                           % removes lines only; labels are reset below
+      hold(app.vContAxes, 'on');                    % before any plot call, so plot doesn't reset the axes
       axis(app.vContAxes, [0, app.contSamples, -maxV, maxV]);
       % x axis setup
       samplePerDiv = app.contMSPerDiv / 1000.0 * app.lbj.SampleRateHz;
@@ -80,8 +97,7 @@ classdef SRSpikePlots < handle
       yticks(app.vContAxes, -vLimit:app.vPerDiv:vLimit);
       yticklabels(app.vContAxes, yTickLabels);
       ylabel(app.vContAxes, 'Voltage (V)','FontSize', 14, 'FontWeight','Bold');
-      hold(app.vContAxes, 'on');
-      % Create (or recreate) the threshold line spanning the whole sweep
+      % Create the threshold line spanning the whole sweep
       obj.contThresholdLine = plot(app.vContAxes, [1, app.contSamples], app.thresholdV*[1 1], 'r');
 
       % We must remake new snippets every time we clear because the old
@@ -89,11 +105,27 @@ classdef SRSpikePlots < handle
       makeSnippets(obj.contSnippets, app, 100);
     end
     
-    % clearTriggerPlot -- clear the continuous trace plot
+    % clearTriggerPlot -- clear the triggered spike plot (see clearContPlot)
     function clearTriggerPlot(obj, app)
       if obj.clearingTrig               % can't access handles during clear
         return;
       end
+      key = [app.vPerDiv, app.vDivs, app.lbj.SampleRateHz, obj.triggerSamples];
+      if ~isequal(key, obj.trigSetupKey) || ~isgraphics(obj.triggerThresholdLine) || ...
+          ~isgraphics(obj.triggerSpikeCountText)
+        setupTriggerAxes(obj, app);
+        obj.trigSetupKey = key;
+      else
+        clearSnippets(obj.triggerSnippets, app);
+        obj.triggerSpikeCount = 0;
+        obj.triggerSpikeCountText.String = '0 spikes superimposed';
+      end
+      obj.triggerThresholdLine.YData = app.thresholdV * [1 1];
+      obj.singleSpikeDisplayed = false;
+    end
+
+    % setupTriggerAxes -- (re)build the triggered axes: limits, ticks, labels, threshold line, snippets, text
+    function setupTriggerAxes(obj, app)
       obj.clearingTrig = true;
       theAxes = app.vTrigAxes;
       % set up the triggered spike plot
@@ -102,8 +134,8 @@ classdef SRSpikePlots < handle
       triggerSample = obj.triggerSamples * obj.triggerFraction + 1;
       triggerSampleOffset = mod(triggerSample - 1, samplesPerDiv);
       negTriggerDivisions = floor(obj.triggerDivisions * obj.triggerFraction) + 1;
-      cla(theAxes);
-      hold(theAxes, 'off');
+      cla(theAxes);                                 % removes lines and text; labels are reset below
+      hold(theAxes, 'on');                          % before any plot call, so plot doesn't reset the axes
       xticks(theAxes, 1:samplesPerDiv:floor(obj.triggerSamples / 2) * 2 + 1 + triggerSampleOffset);
       xTickLabels = cell(obj.triggerDivisions, 1);
       for t = 1:obj.triggerDivisions + 1
@@ -123,13 +155,12 @@ classdef SRSpikePlots < handle
       yticks(theAxes, -vLimit:app.vPerDiv:vLimit);
       yticklabels(theAxes, yTickLabels);
       ylabel(theAxes, 'Voltage (V)', 'fontSize', 14, 'fontWeight', 'bold');
-      hold(theAxes, 'on');
       axis(theAxes, [1, floor(obj.triggerSamples / 2) * 2 + 1, -maxV, maxV]);
       plot(theAxes, [triggerSample, triggerSample], [-maxV, maxV], 'k:');
       makeSnippets(obj.triggerSnippets, app, 100);
       obj.triggerThresholdLine = plot(app.vTrigAxes, [1 obj.triggerSamples], app.thresholdV * [1 1], 'r');      
       obj.triggerSpikeCount = 0;            % reset spike count for this sweep
-      % Create on-axes text for spike count (cla deletes it, so recreate once per sweep)
+      % Create on-axes text for spike count (cla deleted the old one; later clears just reset its String)
       obj.triggerSpikeCountText = text(theAxes, 0.975, 0.025, '0 spikes superimposed', ...
           'Units','normalized', 'HorizontalAlignment','right', 'VerticalAlignment','bottom', ...
           'FontSize', 12, 'FontWeight','bold', 'Color',[0 0 0], 'BackgroundColor',[1 1 1], 'Margin', 2, ...
