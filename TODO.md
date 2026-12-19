@@ -18,6 +18,15 @@ instructors. Design decision for the owner before starting.
 `00 Common Code` is used by all four labs, so ask for a plan before changes
 there and run `checkLabs` afterwards.
 
+## 5. Update the Metrics and RT stimulus displays
+`MetricsStimulus.m` and `RTStimulus.m` (and the RT gap/step axes) were left unchanged
+during the plotting clean-up. Likely the same race as the contrast-threshold stimulus
+window: `imshow`/`cla` on every frame resets the axes and recreates title/label
+objects, which can print "Invalid or deleted object" errors at fast trial rates.
+`ctStimuli.m` is the model: create the image objects once in the constructor and
+update `CData`/`Visible` per frame. Do this when ready to test those two apps
+thoroughly (Metrics and RT on the lab machines, test mode and live).
+
 ## Other open items
 - `Setup/checkLabs.m` was added to the project by hand, so
   `Setup/configureLabProject.m` does not yet add it (or put `Setup` on the path).
