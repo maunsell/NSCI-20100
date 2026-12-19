@@ -101,7 +101,7 @@ classdef MetricsAmpDur < handle
       % label-interaction setup ("Invalid or deleted object" errors).  Only the old boxplot objects
       % are deleted; the labels, title, fit lines and legend persist and are updated.
       ax = app.ampDurAxes;
-      if ~isgraphics(obj.fitSpeedLine) || ~isgraphics(obj.fitAccLine)
+      if ~haveFitObjects(obj)
         makeFitObjects(obj, app);                         % axes were cleared or never set up
       end
       delete(obj.boxHandles(isgraphics(obj.boxHandles)));
@@ -137,7 +137,7 @@ classdef MetricsAmpDur < handle
 
     %% plotFits -- add fit functions to the amplitude/duration plot
     function plotFits(obj, app)
-      if ~isgraphics(obj.fitSpeedLine) || ~isgraphics(obj.fitAccLine)
+      if ~haveFitObjects(obj)
         makeFitObjects(obj, app);
       end
       if isnan(obj.accFit) || isnan(obj.speedFit)         % no fits yet: hide the lines and legend
@@ -160,6 +160,12 @@ classdef MetricsAmpDur < handle
       set(obj.fitAccLine, 'XData', [negX, posX], 'YData', [negY, posY]);
 
       obj.fitLegend.Visible = 'on';
+    end
+
+    %% haveFitObjects -- true if the fit lines and legend exist (isgraphics([]) is empty, not false, so test size first)
+    function have = haveFitObjects(obj)
+      h = [obj.fitSpeedLine, obj.fitAccLine, obj.fitLegend];
+      have = numel(h) == 3 && all(isgraphics(h));
     end
 
     %% makeFitObjects -- create the (initially empty) fit lines and legend once, after the axes are cleared
