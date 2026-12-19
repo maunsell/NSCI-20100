@@ -19,6 +19,19 @@ Start with `README.md` (setup and maintenance). The project is `NSCI20100.prj`;
   say what to run and what was not tested. Never edit `resources/project/` by hand.
 - Don't put a folder containing its own `resources/project` inside the project.
 
+## Plotting conventions (learned from "Invalid or deleted object" console errors)
+- Create axes labels, titles, text, images and line objects once; afterwards change only
+  `String`, `CData` or `XData`/`YData`. Re-calling `xlabel`/`ylabel`/`title`/`text`/`imshow`/`legend`,
+  or `cla`/`plot` on an axes with `NextPlot='replace'`, deletes and recreates text objects and races
+  with MATLAB's asynchronous label-interaction setup. It also re-calls with `'FontSize'` enlarge labels.
+- Rebuild an axes (ticks, labels, `cla`) only when a setting that affects it changes, not per
+  sweep/trial; otherwise blank lines (`plotSnippets.clearSnippets`) or reset data. `hold on` before plotting.
+- `isgraphics([])` returns empty, not false: don't use it directly in `||`/`&&`; check `numel` first.
+- Objects saved to data files must not hold graphics handles (they reload as orphans that still pass
+  `isgraphics`). Mark them `Transient` (see `MetricsAmpDur`) or re-point/rebuild on load (see `RTDist`).
+- Done: Contrast Thresholds, Oscilloscope, Stretch Receptor, Metrics and RT plots. Not yet:
+  `MetricsStimulus.m`, `RTStimulus.m` (see `TODO.md` item 5; `ctStimuli.m` is the model).
+
 ## Working style
 - Owner codes mainly in Objective-C and MATLAB. Ask short clarifying questions
   before long answers; keep replies concise.
