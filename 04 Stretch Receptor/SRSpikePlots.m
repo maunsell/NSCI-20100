@@ -176,10 +176,14 @@ classdef SRSpikePlots < handle
       else
         if ~app.stopAtTraceEnd                      % no request to stop, clear snippets for next plot
           clearSnippets(obj.contSnippets, app);
-          clearSnippets(obj.triggerSnippets, app);
           obj.samplesPlotted = 0;
-          obj.triggerSpikeCount = 0;
-          obj.triggerSpikeCountText.String = "";
+          % In single-spike mode the captured trace stays until Retrigger or Clear; otherwise the
+          % superimposed triggered traces are erased along with the continuous trace.
+          if ~app.singleSpikeCheckbox.Value
+            clearSnippets(obj.triggerSnippets, app);
+            obj.triggerSpikeCount = 0;
+            obj.triggerSpikeCountText.String = "";
+          end
           return;
         else                                        % request to stop, plot out to end of trace
           endIndex = app.contSamples;
