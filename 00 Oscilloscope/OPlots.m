@@ -3,8 +3,12 @@ classdef OPlots < handle
     % Support for plotting of spike waveforms in Oscilloscope
     
     properties
+      contSetupKey            % settings the continuous axes were last built for (rebuild only if changed)
+      contSnippets            % plotSnippets for the continuous trace
       contThresholdLine
       lastThresholdV = NaN    % last threshold value displayed
+      trigSetupKey            % settings the triggered axes were last built for
+      trigSnippets            % plotSnippets for the triggered spike traces
       samplesPlotted
       singleSpike
       singleSpikeDisplayed
@@ -48,16 +52,32 @@ classdef OPlots < handle
         end
         
         %% clearContPlot -- clear the continuous trace plot
+        % Called at the end of every sweep.  The axes (ticks, labels, threshold line) are only rebuilt when
+        % a setting that affects them has changed.  Otherwise we just blank the trace snippets.  Rebuilding
+        % labels every sweep deletes and recreates axes text objects, which can race with MATLAB's
+        % asynchronous label-interaction setup ("Invalid or deleted object" errors).
         function clearContPlot(obj, app)
             obj.samplesPlotted = 0;
+            key = [app.vPerDiv, app.vDivs, app.contMSPerDiv, app.contTimeDivs, app.contSamples, app.sampleRateHz];
+            if ~isequal(key, obj.contSetupKey) || ~isgraphics(obj.contThresholdLine)
+                setupContAxes(obj, app);
+                obj.contSetupKey = key;
+            else
+                clearSnippets(obj.contSnippets, app);
+            end
+            obj.contThresholdLine.YData = app.thresholdV * [1 1];
+        end
+
+        %% setupContAxes -- (re)build the continuous axes: limits, ticks, labels, threshold line, trace snippets
+        function setupContAxes(obj, app)
             maxV = app.vPerDiv * app.vDivs / 2;
             vLimit = app.vDivs / 2 * app.vPerDiv;
             yTickLabels = cell(app.vDivs, 1);
             for t = 1:app.vDivs + 1
                 yTickLabels{t} = sprintf('%.1f', (t - app.vDivs/2 - 1) * app.vPerDiv);
             end
-            hold(obj.vContAxes, 'off');
-            cla(obj.vContAxes);
+            cla(obj.vContAxes);                            % removes lines only; labels are reset below
+            hold(obj.vContAxes, 'on');                     % before any plot call, so plot doesn't reset the axes
             axis(obj.vContAxes, [0, app.contSamples, -maxV, maxV]);
             % x axis setup
             samplePerDiv = app.contMSPerDiv / 1000.0 * app.sampleRateHz;
@@ -83,13 +103,27 @@ classdef OPlots < handle
             yticklabels(obj.vContAxes, yTickLabels);
             ylabel(obj.vContAxes, 'Analog Input (V)','FontSize', 14, 'FontWeight','Bold');
 
-            % Create (or recreate) the threshold line spanning the whole sweep
+            % Create the threshold line spanning the whole sweep, and the trace snippets
             obj.contThresholdLine = plot(obj.vContAxes, [1, app.contSamples], app.thresholdV * [1 1], 'r');
-            hold(obj.vContAxes, 'on');
+            obj.contSnippets = plotSnippets(app, obj.vContAxes, 'b');
+            makeSnippets(obj.contSnippets, app, 30);
         end
-                
-        %% clearTriggerPlot -- clear the continuous trace plot
+
+        %% clearTriggerPlot -- clear the triggered spike plot (see clearContPlot)
         function clearTriggerPlot(obj, app)
+            key = [app.vPerDiv, app.vDivs, app.sampleRateHz, obj.triggerSamples];
+            if ~isequal(key, obj.trigSetupKey) || ~isgraphics(obj.triggerThresholdLine)
+                setupTriggerAxes(obj, app);
+                obj.trigSetupKey = key;
+            else
+                clearSnippets(obj.trigSnippets, app);
+            end
+            obj.triggerThresholdLine.YData = app.thresholdV * [1 1];
+            obj.singleSpikeDisplayed = false;
+        end
+
+        %% setupTriggerAxes -- (re)build the triggered axes: limits, ticks, labels, threshold line, spike snippets
+        function setupTriggerAxes(obj, app)
             theAxes = obj.vTrigAxes;
             % set up the triggered spike plot
             triggerMSPerDiv = obj.triggerTraceDurS * 1000.0 / obj.triggerDivisions;
@@ -97,8 +131,8 @@ classdef OPlots < handle
             triggerSample = obj.triggerSamples * obj.triggerFraction + 1;
             triggerSampleOffset = mod(triggerSample - 1, samplesPerDiv);
             negTriggerDivisions = floor(obj.triggerDivisions * obj.triggerFraction) + 1;
-            cla(theAxes);
-            hold(theAxes, 'off');
+            cla(theAxes);                                  % removes lines only; labels are reset below
+            hold(theAxes, 'on');                           % before any plot call, so plot doesn't reset the axes
             xticks(theAxes, 1:samplesPerDiv:floor(obj.triggerSamples / 2) * 2 + 1 + triggerSampleOffset);
             theAxes.XGrid = 'on';
             xTickLabels = cell(obj.triggerDivisions, 1);
@@ -121,10 +155,10 @@ classdef OPlots < handle
             theAxes.YGrid = 'on';
             ylabel(theAxes, 'Analog Input (V)', 'fontSize', 14, 'fontWeight', 'bold');            
             obj.triggerThresholdLine = plot(obj.vTrigAxes, [1 obj.triggerSamples], app.thresholdV * [1 1], 'r');      
-            hold(theAxes, 'on');
             axis(theAxes, [1, floor(obj.triggerSamples / 2) * 2 + 1, -maxV, maxV]);
             plot(theAxes, [triggerSample, triggerSample], [-maxV, maxV], 'k:');
-            obj.singleSpikeDisplayed = false;
+            obj.trigSnippets = plotSnippets(app, theAxes, 'b');
+            makeSnippets(obj.trigSnippets, app, 50);
         end
   
         %% plot the continuous and triggered spike waveforms
@@ -132,7 +166,8 @@ classdef OPlots < handle
             % continuous trace
             startIndex = max(1, obj.samplesPlotted + 1);  	% start from previous plotted point
             endIndex = min(length(app.rawData), app.samplesRead);
-            plot(obj.vContAxes, startIndex:endIndex, app.filteredTrace(startIndex:endIndex), 'b');
+            set(nextSnippet(obj.contSnippets, app), 'XData', startIndex:endIndex, ...
+                'YData', app.filteredTrace(startIndex:endIndex));
             obj.samplesPlotted = endIndex;
             if obj.singleSpike && obj.singleSpikeDisplayed        % in single spike mode and already displayed?
                 app.spikeIndices = [];                             %   then don't plot the spikes
@@ -152,7 +187,8 @@ classdef OPlots < handle
                 if ~obj.singleSpikeDisplayed
                     obj.singleSpikeDisplayed = true;
                 end
-                plot(obj.vTrigAxes, 1:obj.triggerSamples, app.filteredTrace(startIndex:endIndex), 'b');
+                set(nextSnippet(obj.trigSnippets, app), 'XData', 1:obj.triggerSamples, ...
+                    'YData', app.filteredTrace(startIndex:endIndex));
                 if obj.singleSpike
                     app.spikeIndices = [];                 % single spike, throw out any remaining
                 else

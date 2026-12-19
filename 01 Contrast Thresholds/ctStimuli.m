@@ -10,6 +10,9 @@ properties (GetAccess = private)
   hFixSpotAxes
   hLeftGaborAxes
   hRightGaborAxes
+  hFixSpotImage             % image objects are created once and updated via CData (see drawStimuli)
+  hLeftGaborImage
+  hRightGaborImage
   pixPerMM
   screenNumber
   window
@@ -40,9 +43,8 @@ methods
     axis off;
     obj.pixPerMM = java.awt.Toolkit.getDefaultToolkit().getScreenResolution() / obj.mmPerInch;
     obj.frameDurS = 0.016666;  % System() call to xrandr?
-    clearScreen(obj);
     set(obj.hFig, 'visible', 'on');
-    
+
     % make the fixSpot image and axes
     fixDiameterPix = floor(obj.fixSpotRadiusPix) * 2 + 1;
     circlePix = 1:fixDiameterPix;
@@ -78,13 +80,19 @@ methods
      for c = 0:255
        obj.colorMap(c + 1, :) = [c, c, c];
      end
+     % Create the image objects once.  Calling imshow on every frame resets the axes (NextPlot = 'replace'),
+     % which deletes and recreates the axes' title/label text objects each time.  MATLAB builds interactions
+     % for those objects asynchronously, so at fast trial rates it occasionally hit deleted objects and
+     % printed "Invalid or deleted object" errors.  Updating CData and Visible avoids the reset.
+     obj.hFixSpotImage = imshow(obj.fixSpotImage, [0.5, 0.5, 0.5; 0, 0, 0], 'parent', obj.hFixSpotAxes);
+     obj.hLeftGaborImage = imshow(obj.gaborBaseImages{1}, obj.colorMap, 'parent', obj.hLeftGaborAxes);
+     obj.hRightGaborImage = imshow(obj.gaborBaseImages{1}, obj.colorMap, 'parent', obj.hRightGaborAxes);
+     clearScreen(obj);
   end
-   
-   %%
+
+   %% clearScreen -- hide all the stimuli
    function clearScreen(obj)
-     cla(obj.hFixSpotAxes);
-     cla(obj.hLeftGaborAxes);
-     cla(obj.hRightGaborAxes);
+     set([obj.hFixSpotImage, obj.hLeftGaborImage, obj.hRightGaborImage], 'Visible', 'off');
    end
    
    %%
@@ -94,7 +102,8 @@ methods
    
    %% drawFixSpot
    function drawFixSpot(obj, color)
-     imshow(obj.fixSpotImage, [0.5, 0.5, 0.5; color], 'parent', obj.hFixSpotAxes);
+     colormap(obj.hFixSpotAxes, [0.5, 0.5, 0.5; color]);
+     set(obj.hFixSpotImage, 'Visible', 'on');
      drawnow;
    end
    
@@ -110,8 +119,8 @@ methods
      else
        rightGabor = obj.gaborTestImages{baseIndex, rightIndex};
      end
-     imshow(leftGabor, obj.colorMap, 'parent', obj.hLeftGaborAxes);
-     imshow(rightGabor, obj.colorMap, 'parent', obj.hRightGaborAxes);
+     set(obj.hLeftGaborImage, 'CData', leftGabor, 'Visible', 'on');
+     set(obj.hRightGaborImage, 'CData', rightGabor, 'Visible', 'on');
      drawnow;
    end
       
