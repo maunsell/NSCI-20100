@@ -17,10 +17,15 @@ ax.Units = 'pixels';
 axPos = ax.Position;           % [x y w h] in pixels
 ax.Units = oldAxUnits;
 
-% Add a small margin so labels/ticks don't get clipped
+% ax.Position is only the inner plot box. Tick labels, axis labels and the title
+% lie outside it, so size the figure to the plot box plus TightInset plus a margin.
+oldAxUnits = ax.Units;
+ax.Units = 'pixels';
+inset = ax.TightInset;         % [left bottom right top] in pixels
+ax.Units = oldAxUnits;
 pad = 10;                      % pixels
-figW = max(50, round(axPos(3) + 2*pad));
-figH = max(50, round(axPos(4) + 2*pad));
+figW = max(50, round(axPos(3) + inset(1) + inset(3) + 2*pad));
+figH = max(50, round(axPos(4) + inset(2) + inset(4) + 2*pad));
 
 % --- Invisible figure sized to match the UIAxes ---
 fHandle = figure('Visible','off', ...
@@ -51,7 +56,7 @@ end
 
 % --- Make the copied axes fill the figure (with padding) ---
 axCopy.Units = 'pixels';
-axCopy.Position = [pad pad figW-2*pad figH-2*pad];
+axCopy.Position = [pad + inset(1), pad + inset(2), axPos(3), axPos(4)];
 
 % Helpful: make sure background is consistent
 try
