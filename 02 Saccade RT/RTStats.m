@@ -74,7 +74,7 @@ classdef RTStats < handle
         return;
       end
       if nargin < 3
-        timeString = string(datetime('now', 'Format', 'MMM-dd-HHmmss'));
+        timeString = string(timeStamp());
       end
       fPath = [dataRoot(), '/RTData/Stats'];
       if ~isfolder(fPath)

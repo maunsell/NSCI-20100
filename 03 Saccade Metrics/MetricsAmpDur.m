@@ -229,7 +229,7 @@ classdef MetricsAmpDur < handle
       end
 
       if nargin < 3
-        timeString = string(datetime('now', 'Format', 'MMM-dd-HHmmss'));
+        timeString = string(timeStamp());
       end
 
       c = cell(app.numOffsets + 1, 7);

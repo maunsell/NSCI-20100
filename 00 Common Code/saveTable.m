@@ -1,7 +1,7 @@
 function timeChars = saveTable(theTable, folderPath, appString, timeChars)
 
   if nargin < 4
-    timeChars = char(string(datetime('now', 'format', 'MMM-dd-HHmmss')));
+    timeChars = timeStamp();
   end
   folderPath = fullfile(dataRoot(), folderPath);     % put everything in data root
   if ~isfolder(folderPath)
