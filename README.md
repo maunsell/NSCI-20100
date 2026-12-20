@@ -60,4 +60,14 @@ Opening the project puts every code folder on the MATLAB path. Nothing else
   empty the Trash/Desktop. `deleteOtherTaskFiles.m` moves old task folders to
   `~/.Trash` (an OS convention, left hardcoded). Lab Macs created before this
   change may still have an old `~/Documents/Repository` folder.
+- **Version number:** each app prints `v<yy.DDD>` at launch (e.g. `v26.354`, from
+  `00 Common Code/appVersion.m`). It is the year and day of year of the newest `.m` or
+  `.mlapp` file in the project, taken from file modification dates, so there is nothing to
+  bump. Copying the folder to a lab computer carries the dates (at worst they become the
+  copy date). A rig reporting a lower number than the latest distribution is out of date.
+- **File names and plot footers:** all saved-file timestamps (`yy-MMM-dd-HHmmss`, with the
+  year) come from `00 Common Code/timeStamp.m`; change the format only there. Every
+  plot saved by `savePlot.m` carries a small gray footer under the x-axis label with the
+  computer name and the file name, e.g. `BSCD332-3   SR-26-Dec-20-164941.png`. It is
+  plain text drawn into the image, so it survives pasting into Word and exporting to PDF.
 - Design notes on the code are in `Setup/Notes.txt` and `Coding Notes.docx`.
